@@ -1,6 +1,5 @@
 package client;
 
-import chess.*;
 import model.GameData;
 import ui.Renderer;
 import java.io.BufferedReader;
@@ -22,7 +21,6 @@ public class ClientMain {
     private static States userState = States.NO_LOGIN;
     private static RenderType renderType = RenderType.OBSERVE;
     static HashMap<Integer, String> idMap = null;
-
 
     private static void initializeCommands() {
         validCommands = new HashMap<>();
@@ -46,78 +44,45 @@ public class ClientMain {
         initializeCommands();
         renderer.introString();
         while (true) {
-            while (userState == States.NO_LOGIN) {
+            if (userState !=States.GAMEPLAY) {
                 String[] input = readInput();
                 switch (input[0]) {
+                    case ("quit"):
+                        quit();
+                        break;
                     case ("help"):
                         renderer.help(userState);
-                        break;
-                    case ("quit"):
-                        quitHelper(input);
+                    case ("register"):
+                        register(input);
                         break;
                     case ("login"):
-                        loginHelper(input);
+                        login(input);
                         break;
-                    case ("register"):
-                        registerHelper(input);
+                    case ("logout"):
+                        logout();
+                        break;
+                    case ("create"):
+                        create(input);
+                        break;
+                    case ("list"):
+                        list();
+                        break;
+                    case ("play"):
+                        join(input);
                         break;
                     default:
                         renderer.invalidCommand();
                         break;
                 }
             }
-            while (userState == States.LOGGED_IN) {
-                String[] input = readInput();
-                // help command
-                switch (input[0]) {
-                    case ("help"):
-                        renderer.help(userState);
-                        break;
-                    case ("quit"):
-                        quitHelper(input);
-                        break;
-                    case ("login"):
-                        System.out.println("Already logged in. Create or Join a game, or type 'help'");
-                        break;
-                    case ("logout"):
-                        logoutHelper(input);
-                        break;
-                    case ("create"):
-                        createHelper(input);
-                        break;
-                    case ("list"):
-                        listHelper();
-                        break;
-                    case ("play"):
-                        joinHelper(input);
-                        break;
-                    default:
-                        break;
-                }
-            }
-            while (userState == States.GAMEPLAY) {
-                //todo: De-initialize base game in phase 6
-                if (renderType == RenderType.WHITE || renderType == RenderType.OBSERVE) {
-                    renderer.renderBoardWhite(activeGame);
-                } else {
-                    renderer.renderBoardBlack(activeGame);
-                }
-                String[] input = readInput();
-                if (Objects.equals(input[0], "leave")) {
-                    String[] leaveArg = new String[3];
-                    leaveArg[0] = "leave";
-                    leaveArg[1] = activeGame.gameID().toString();
-                    leaveArg[2] = (Objects.equals(activeUser, activeGame.blackUsername())) ? "BLACK" : "WHITE";
-//                    facade.leave(leaveArg);
-                    userState = States.LOGGED_IN;
-                    System.out.println("Left game successfully.");
-                }
+            if (userState == States.GAMEPLAY){
+                String[] input = inGameReader();
+
             }
         }
     }
 
-// ---------- Helpers ----------
-
+// ---------- Parsers ----------
     // todo: identify where exception could be thrown
     private static String[] readInput() throws IOException {
         //Read Input
@@ -150,53 +115,13 @@ public class ClientMain {
     private static String[] inGameReader() throws IOException {
         BufferedReader reader = new BufferedReader(new InputStreamReader(System.in));
         String input = reader.readLine();
-        return new String[5];
+        String[] splitInput = input.split(" ");
+
+        return splitInput;
     }
-    private static void joinHelper(String[] input) throws Exception {
-        if (input.length < 3){
-            System.out.println("Missing arguments. Please enter new data.");
-        }
-        if (Objects.equals(input[2], "OBSERVE")){
-            //todo temp code for observe
-            renderType = RenderType.OBSERVE;
-            activeGame = new GameData(Integer.parseInt(input[1]), null, null, null, new ChessGame());
-            userState = States.GAMEPLAY;
-            System.out.println("Joined game successfully.");
-            return;
-        }
-        input[1] = idMap.get(input[1]);
-        if (facade.join(input)) {
-            userState = States.GAMEPLAY;
-            System.out.println("Joined game successfully.");
-        }
-        if (Objects.equals(input[2], "WHITE") ) {
-            renderType = RenderType.WHITE;
-            activeGame = new GameData(Integer.parseInt(input[1]), activeUser, null, null, new ChessGame());
-        } else if (Objects.equals(input[2], "BLACK")) {
-            renderType = RenderType.BLACK;
-            activeGame = new GameData(Integer.parseInt(input[1]), null, activeUser, null, new ChessGame());
-        }
-    }
-    private static void loginHelper(String[] input){
-        try {
-            if (facade.login(input)) {
-                userState = States.LOGGED_IN;
-                activeUser = input[1];
-            }
-        } catch (Exception e) {
-            System.out.println("Server Error. Please restart.");
-        }
-    }
-    private static void registerHelper(String[] input){
-        try {
-            if (facade.register(input)) {
-                userState = States.LOGGED_IN;
-            }
-        } catch (Exception e) {
-            System.out.println("Server Error. Please restart.");
-        }
-    }
-    private static void quitHelper(String[] input) throws IOException {
+
+    //--------- Helpers ---------
+    private static void quit() throws IOException {
         System.out.println("Are you sure you would like to quit? [Yes | No]");
         String in = readInput()[0];
         if (Objects.equals(in, "confirm")) {
@@ -210,13 +135,45 @@ public class ClientMain {
                 } catch (Exception e) {
                     System.out.println("Server Error. Please restart.");
                 }
+            } else if (userState == States.GAMEPLAY){
+                facade.leave();
             } else {
                 System.out.println("Goodbye!");
                 System.exit(0);
             }
         }
     }
-    private static void logoutHelper(String[] input){
+    private static void register(String[] input){
+        if(userState!= States.LOGGED_IN){
+            renderer.invalidCommand();
+            return;
+        }
+        try {
+            if (facade.register(input)) {
+                userState = States.LOGGED_IN;
+            }
+        } catch (Exception e) {
+            System.out.println("Server Error. Please restart.");
+        }
+    }
+    private static void login(String[] input){
+        if (userState != States.NO_LOGIN){
+            System.out.println("Already logged in. Create or Join a game, or type 'help'");
+            return;
+        }
+        try {
+            if (facade.login(input)) {
+                userState = States.LOGGED_IN;
+                activeUser = input[1];
+            }
+        } catch (Exception e) {
+            System.out.println("Server Error. Please restart.");
+        }
+    }
+    private static void logout(){
+        if (userState!=States.LOGGED_IN){
+            renderer.invalidCommand();
+        }
         try {
             if (facade.logout()) {
                 userState = States.NO_LOGIN;
@@ -225,14 +182,22 @@ public class ClientMain {
             System.out.println("Server Error. Please restart.");
         }
     }
-    private static void createHelper(String[] input) {
+    private static void create(String[] input) {
+        if(userState!= States.LOGGED_IN){
+            renderer.invalidCommand();
+            return;
+        }
         try {
             facade.create(input);
         } catch (Exception e) {
             System.out.println("Server Error. Please restart.");
         }
     }
-    private static void listHelper() {
+    private static void list() {
+        if(userState!= States.LOGGED_IN){
+            renderer.invalidCommand();
+            return;
+        }
         try {
             var gamesList = facade.list();
             ArrayList<GameData> gamesListMod = new ArrayList<>();
@@ -249,5 +214,22 @@ public class ClientMain {
         } catch (Exception e) {
             System.out.println("Server Error. Please restart.");
         }
+    }
+    private static void join(String[] input) throws Exception {
+        if(userState!= States.LOGGED_IN){
+            renderer.invalidCommand();
+            return;
+        }
+        activeGame = facade.join(input);
+        renderType = Objects.equals(input[3], "BLACK") ? RenderType.WHITE : RenderType.BLACK;
+
+
+    }
+    private static void observe(String[] input) throws Exception {
+        if(userState!= States.LOGGED_IN){
+            renderer.invalidCommand();
+            return;
+        }
+        activeGame = facade.observe(input);
     }
 }

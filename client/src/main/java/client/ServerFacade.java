@@ -30,6 +30,7 @@ public class ServerFacade {
     // functions with boolean return values can change the state of the program.
     // a True return means that the state will change to the appropriate state.
 
+    // ----- http -----
     public boolean register(String[] args) throws Exception {
         if (args.length != 4){
             System.out.println("Missing information. Please reenter information and try again.");
@@ -176,11 +177,28 @@ public class ServerFacade {
         }
         return new ArrayList<>();
     }
+    public GameData observe(String[] args) throws Exception {
+        websocketConnect();
+    }
 
-    public boolean join(String[] args) throws Exception {
+    public GameData join(String[] args) throws Exception {
+        if (args.length < 3){
+            System.out.println("Missing arguments. Please enter new data.");
+        }
         System.out.println("Joining Game");
+        JoinRequestData requestData = new JoinRequestData(Integer.parseInt(args[1]), args[2], authData.username());
+        var jsonBody = new Gson().toJson(requestData);
+        String urlstring = "http://localhost:" + port + "/game";
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(new URI(urlstring))
+                .PUT(HttpRequest.BodyPublishers.ofString(jsonBody))
+                .header("Content-Type", "application/json")
+                .header("Authorization", authData.authToken())
+                .build();
+        HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+
+
         try{
-            JoinRequestData joinRequest = new JoinRequestData(Integer.parseInt(args[1]), args[2], authData.username());
             if (joinOrLeave(joinRequest)) {
                 joinedGame = joinRequest;
                 return true;
@@ -196,10 +214,20 @@ public class ServerFacade {
         return false;
     }
 
+
     //join 2: electric boogaloo
     public void join2() throws Exception {
+        System.out.println("Joining Game");
         new GameplayManager();
 
+    }
+
+
+    public boolean leave() {
+        return true; // todo: temp
+    }
+    public boolean quit() {
+        return true;
     }
 
 // ---------- helpers ----------
@@ -226,6 +254,11 @@ public class ServerFacade {
             return true;
         }
         return false;
+    }
+
+
+    private void websocketConnect(){
+
     }
     private boolean authCheck(){
         return authData == null;
