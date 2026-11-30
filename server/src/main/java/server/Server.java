@@ -4,6 +4,7 @@ import com.google.gson.Gson;
 import exceptions.*;
 import io.javalin.*;
 import io.javalin.http.Context;
+import io.javalin.websocket.WsConfig;
 import model.AuthData;
 import model.GameData;
 import model.UserData;
@@ -13,6 +14,7 @@ import model.JoinRequestData;
 import service.UserService;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.TimeUnit;
 
 public class Server {
 
@@ -26,8 +28,7 @@ public class Server {
 
     public Server() {
         javalin = Javalin.create(config -> config.staticFiles.add("web"));
-
-        // Register your endpoints and exception handlers here.
+        // endpoints
         javalin.post("/user", this::registerHandler);
         javalin.post("/session", this::loginHandler);
         javalin.delete("/session", this::logoutHandler);
@@ -35,8 +36,7 @@ public class Server {
         javalin.post("/game", this::createHandler);
         javalin.put("/game", this::joinHandler);
         javalin.delete("/db", this::clearHandler);
-
-        //start services at server instantiation
+        javalin.ws("/ws", this::gameplayHandler);
         try {
             authService = new AuthService();
             gameService = new GameService();
@@ -45,16 +45,13 @@ public class Server {
             throw new RuntimeException(e);
         }
     }
-
     public int run(int desiredPort) {
         javalin.start(desiredPort);
         return javalin.port();
     }
-
     public void stop() {
         javalin.stop();
     }
-
 
     // ---------- Handlers ----------
 
@@ -153,6 +150,10 @@ public class Server {
         } catch (DatabaseException n ) {
             serverErrorHelper(context);
         }
+    }
+    private void gameplayHandler(WsConfig wsConfig) {
+        wsConfig.onConnect(context -> context.enableAutomaticPings(30, TimeUnit.SECONDS));
+        wsConfig.onClose(context -> System.out.println("connection closed"));
     }
     private void clearHandler(Context context){
         try {

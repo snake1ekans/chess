@@ -38,7 +38,6 @@ public class ClientMain {
         validCommands.put(x -> Pattern.matches("^[Ll]eave$|^[Rr]esign$", x), "leave");
         validCommands.put(x -> Pattern.matches("^[Yy]|^[Yy]es", x), "confirm");
         validCommands.put(x -> Pattern.matches("^[Nn]o?", x), "deny");
-
     }
 
 // ---------- REPL ----------
@@ -87,7 +86,7 @@ public class ClientMain {
                         createHelper(input);
                         break;
                     case ("list"):
-                        listHelper(input);
+                        listHelper();
                         break;
                     case ("play"):
                         joinHelper(input);
@@ -146,8 +145,12 @@ public class ClientMain {
         }
         // invalid command
         renderer.invalidCommand();
-        String[] rString = {"bad"};
-        return rString;
+        return new String[]{"bad"};
+    }
+    private static String[] inGameReader() throws IOException {
+        BufferedReader reader = new BufferedReader(new InputStreamReader(System.in));
+        String input = reader.readLine();
+        return new String[5];
     }
     private static void joinHelper(String[] input) throws Exception {
         if (input.length < 3){
@@ -229,13 +232,13 @@ public class ClientMain {
             System.out.println("Server Error. Please restart.");
         }
     }
-    private static void listHelper(String[] input) {
+    private static void listHelper() {
         try {
             var gamesList = facade.list();
             ArrayList<GameData> gamesListMod = new ArrayList<>();
 
             idMap = new HashMap<>();
-            Integer i = 0;
+            int i = 0;
             for (GameData game : gamesList){
                 i++;
                 idMap.put(i+1, game.gameID().toString());

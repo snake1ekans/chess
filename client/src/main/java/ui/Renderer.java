@@ -1,15 +1,11 @@
 package ui;
-
 import chess.ChessBoard;
 import chess.ChessGame;
 import chess.ChessPiece;
 import chess.ChessPosition;
 import client.ClientMain;
 import model.GameData;
-
 import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
 
 public class Renderer {
 
@@ -26,7 +22,6 @@ public class Renderer {
         System.out.println("Invalid command. Please enter a valid command or type 'help' for a list of commands.");
     }
 
-    //todo: alter the input to recognize the different states in clientMain
     public void help(ClientMain.States state) {
         //universal commands
         System.out.println("Here are the commands:");
@@ -181,7 +176,4 @@ public class Renderer {
         }
         return rowString;
     }
-
-
 }
-// use em-space as the replacement of a piece for board spacing

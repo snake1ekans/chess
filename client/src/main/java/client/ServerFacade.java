@@ -26,7 +26,6 @@ public class ServerFacade {
     public ServerFacade(Integer port) {
         this.port = port;
     }
-    
 
     // functions with boolean return values can change the state of the program.
     // a True return means that the state will change to the appropriate state.
@@ -62,7 +61,6 @@ public class ServerFacade {
         }
         return false;
     }
-
     public boolean login(String[] args) throws Exception {
         if (args.length < 3){
             System.out.println("Missing Information. Please reenter information and try again.");
@@ -94,7 +92,6 @@ public class ServerFacade {
         }
         return false;
     }
-
     public boolean logout() throws Exception {
         System.out.println("Logging out.");
         String urlstring = "http://localhost:" + port + "/session";
@@ -118,7 +115,6 @@ public class ServerFacade {
         }
         return false;
     }
-
     public boolean create(String[] args) throws Exception {
         if (authCheck()){
             System.out.println("Authorization error. Please restart your client.");
@@ -154,7 +150,6 @@ public class ServerFacade {
         }
         return true;
     }
-
     public List<GameData> list() throws Exception {
         if (authCheck()) {
             System.out.println("Authorization error. Please restart your client.");
@@ -201,6 +196,11 @@ public class ServerFacade {
         return false;
     }
 
+    //join 2: electric boogaloo
+    public void join2() throws Exception {
+        new GameplayManager();
+
+    }
 
 // ---------- helpers ----------
     private boolean joinOrLeave(JoinRequestData requestData) throws Exception {
@@ -230,4 +230,8 @@ public class ServerFacade {
     private boolean authCheck(){
         return authData == null;
     }
+
+
+
+
 }
