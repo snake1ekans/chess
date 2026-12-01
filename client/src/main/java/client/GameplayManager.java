@@ -4,7 +4,6 @@ import com.google.gson.Gson;
 import jakarta.websocket.*;
 import model.AuthData;
 import websocket.commands.UserGameCommand;
-import websocket.messages.LoadGameMessage;
 
 import java.io.IOException;
 import java.net.URI;
@@ -41,11 +40,9 @@ public class GameplayManager extends Endpoint {
 
             }
         });
-    };
-
-    public void onOpen(Session session, EndpointConfig endpointConfig) {
-
     }
+
+    public void onOpen(Session session, EndpointConfig endpointConfig) {}
 
     public void connect(Integer gameID) throws IOException {
         var connectMessage = new UserGameCommand(UserGameCommand.CommandType.CONNECT, auth.authToken(), gameID);

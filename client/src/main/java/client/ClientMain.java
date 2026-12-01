@@ -1,7 +1,5 @@
 package client;
 
-import model.GameData;
-import ui.Renderer;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
@@ -14,6 +12,7 @@ public class ClientMain {
     public static ServerFacade facade = new ServerFacade(8080);
     public enum States {NO_LOGIN, LOGGED_IN, GAMEPLAY}
     public static HashMap<Function<String, Boolean>, String> validCommands;
+    public static HashMap<Function<String, Boolean>, String> gameplayCommands;
     private static States userState = States.NO_LOGIN;
     private static void initializeCommands() {
         validCommands = new HashMap<>();
@@ -29,6 +28,13 @@ public class ClientMain {
         validCommands.put(x -> Pattern.matches("^[Ll]eave$|^[Rr]esign$", x), "leave");
         validCommands.put(x -> Pattern.matches("^[Yy]|^[Yy]es", x), "confirm");
         validCommands.put(x -> Pattern.matches("^[Nn]o?", x), "deny");
+        gameplayCommands = new HashMap<>();
+        gameplayCommands.put(x -> Pattern.matches("^[Hh]elp|^h", x), "help");
+        gameplayCommands.put(x -> Pattern.matches("^[Rr]edraw|^r", x), "redraw");
+        gameplayCommands.put(x -> Pattern.matches("^[Ll]eave|^l", x), "leave");
+        gameplayCommands.put(x -> Pattern.matches("^[Mm]ove|^m", x), "move");
+        gameplayCommands.put(x -> Pattern.matches("^[Rr]esign|^r", x), "resign");
+        gameplayCommands.put(x -> Pattern.matches("^[Hh]ighlight", x), "highlight");
     }
 
 // ---------- REPL ----------
@@ -70,21 +76,42 @@ public class ClientMain {
             }
             if (userState == States.GAMEPLAY){
                 String[] input = inGameReader();
-
+                switch (input[0]) {
+                    case ("help"):
+                        facade.help(userState);
+                        break;
+                    case ("redraw"):
+                        facade.redraw();
+                        break;
+                    case ("leave"):
+                        facade.leave();
+                        break;
+                    case ("move"):
+                        facade.move();
+                        break;
+                    case ("resign"):
+                        facade.resign();
+                        break;
+                    case ("highlight"):
+                        facade.highlight();
+                        break;
+                    default:
+                        ServerFacade.renderer.invalidCommand();
+                }
             }
         }
     }
 
 // ---------- Parsers ----------
-    // todo: identify where exception could be thrown
+
     private static String[] readInput() throws IOException {
         //Read Input
         BufferedReader reader = new BufferedReader(new InputStreamReader(System.in));
         String input = reader.readLine();
+        String[] splitInput = input.split(" ");
 
         //Convert to ArgsVector
-        for (HashMap.Entry<Function<String, Boolean>, String> entry : validCommands.entrySet()) {
-            String[] splitInput = input.split(" ");
+        for (var entry : validCommands.entrySet()) {
             //lambda to see if the function is right
             if (entry.getKey().apply(splitInput[0])) {
                 String[] inputConversion = new String[splitInput.length];
@@ -110,7 +137,17 @@ public class ClientMain {
         String input = reader.readLine();
         String[] splitInput = input.split(" ");
 
-        return splitInput;
+        for (var entry : gameplayCommands.entrySet()) {
+            if (entry.getKey().apply(splitInput[0])){
+                String[] inputConversion = new String[splitInput.length];
+                inputConversion[0] = entry.getValue();
+                if (Objects.equals(entry.getValue(), "move") || Objects.equals(entry.getValue(), "highlight")) {
+                    inputConversion[1] = splitInput[1];
+                }
+                return inputConversion;
+            }
+        }
+        return new String[]{"bad"};
     }
 
 //--------- Helpers ---------

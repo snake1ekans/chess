@@ -20,7 +20,7 @@ public class WebsocketHandler implements WsConnectHandler, WsCloseHandler, WsMes
 
     @Override
     public void handleConnect(WsConnectContext context) throws Exception {
-        context.send("Connection Successful");
+        context.send("NOTIFICATION");
         context.enableAutomaticPings(30, TimeUnit.SECONDS);
     }
 

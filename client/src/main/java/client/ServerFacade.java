@@ -226,8 +226,20 @@ public class ServerFacade {
     return false;
     }
 
+    public void redraw() {
+
+    }
     public boolean leave() {
         return true; // todo: temp
+    }
+    public void move() {
+
+    }
+    public void resign() {
+
+    }
+    public void highlight() {
+
     }
     public boolean quit() {
         return true;
