@@ -24,7 +24,7 @@ public class Renderer {
 
     public void help(ClientMain.States state) {
         //universal commands
-        System.out.println("Here are the commands:");
+        System.out.println("Here are the current valid commands:");
         System.out.println("\t- help (h) - prints out the help menu with available commands");
         System.out.println("\t- quit (q) - quits the game, logs you out, and quits the program");
 
@@ -40,7 +40,15 @@ public class Renderer {
             System.out.println("\t- list games - lists all games, players, and IDs");
             System.out.println("\t- play game [Game ID] [WHITE | BLACK] - Joins the game with the given Game ID and chosen position");
             System.out.println("\t- observe game [Game ID] - allows you to spectate the game with the given Game ID");
+        } else if (state == ClientMain.States.GAMEPLAY){
+            System.out.println("\t- redraw - redraws the active chess board");
+            System.out.println("\t- leave - leaves the game without resigning");
+            System.out.println("\t- move [piece, new position] - moves the selected piece to the given square\n\t\t" +
+                    "-example: move d3d7");
+            System.out.println("\t- resign - forfeits the game");
+            System.out.println("\t- highlight [piece] - highlights the possible moves for the selected piece");
         }
+
     }
 
     public void list(ArrayList<GameData> games) {
