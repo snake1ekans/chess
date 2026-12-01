@@ -12,11 +12,10 @@ import java.util.regex.Pattern;
 public class ClientMain {
 
     public static ServerFacade facade = new ServerFacade(8080);
-    public static Renderer renderer = new Renderer();
     public enum States {NO_LOGIN, LOGGED_IN, GAMEPLAY}
     public enum RenderType {WHITE, BLACK, OBSERVE}
     public static HashMap<Function<String, Boolean>, String> validCommands;
-    public static GameData activeGame = null;
+    public static Integer activeGame = null;
     public static String activeUser = null;
     private static States userState = States.NO_LOGIN;
     private static RenderType renderType = RenderType.OBSERVE;
@@ -42,7 +41,7 @@ public class ClientMain {
 
     public static void main(String[] args) throws Exception {
         initializeCommands();
-        renderer.introString();
+        ServerFacade.renderer.introString();
         while (true) {
             if (userState !=States.GAMEPLAY) {
                 String[] input = readInput();
@@ -51,7 +50,7 @@ public class ClientMain {
                         quit();
                         break;
                     case ("help"):
-                        renderer.help(userState);
+                        facade.help(userState);
                     case ("register"):
                         register(input);
                         break;
@@ -71,7 +70,7 @@ public class ClientMain {
                         join(input);
                         break;
                     default:
-                        renderer.invalidCommand();
+                        ServerFacade.renderer.invalidCommand();
                         break;
                 }
             }
@@ -109,7 +108,7 @@ public class ClientMain {
             }
         }
         // invalid command
-        renderer.invalidCommand();
+        ServerFacade.renderer.invalidCommand();
         return new String[]{"bad"};
     }
     private static String[] inGameReader() throws IOException {
@@ -145,7 +144,7 @@ public class ClientMain {
     }
     private static void register(String[] input){
         if(userState!= States.LOGGED_IN){
-            renderer.invalidCommand();
+            ServerFacade.renderer.invalidCommand();
             return;
         }
         try {
@@ -172,7 +171,7 @@ public class ClientMain {
     }
     private static void logout(){
         if (userState!=States.LOGGED_IN){
-            renderer.invalidCommand();
+            ServerFacade.renderer.invalidCommand();
         }
         try {
             if (facade.logout()) {
@@ -184,7 +183,7 @@ public class ClientMain {
     }
     private static void create(String[] input) {
         if(userState!= States.LOGGED_IN){
-            renderer.invalidCommand();
+            ServerFacade.renderer.invalidCommand();
             return;
         }
         try {
@@ -195,41 +194,31 @@ public class ClientMain {
     }
     private static void list() {
         if(userState!= States.LOGGED_IN){
-            renderer.invalidCommand();
+           ServerFacade.renderer.invalidCommand();
             return;
         }
         try {
-            var gamesList = facade.list();
-            ArrayList<GameData> gamesListMod = new ArrayList<>();
-
-            idMap = new HashMap<>();
-            int i = 0;
-            for (GameData game : gamesList){
-                i++;
-                idMap.put(i+1, game.gameID().toString());
-                gamesListMod.add(new GameData(i, game.whiteUsername(), game.blackUsername(), game.gameName(), game.game()));;
-            }
-
-            renderer.list(gamesListMod);
+            facade.list();
         } catch (Exception e) {
             System.out.println("Server Error. Please restart.");
         }
     }
     private static void join(String[] input) throws Exception {
         if(userState!= States.LOGGED_IN){
-            renderer.invalidCommand();
+            ServerFacade.renderer.invalidCommand();
             return;
         }
-        activeGame = facade.join(input);
+        if (facade.join(input)!=-1){
+
+        }
         renderType = Objects.equals(input[3], "BLACK") ? RenderType.WHITE : RenderType.BLACK;
 
 
     }
     private static void observe(String[] input) throws Exception {
         if(userState!= States.LOGGED_IN){
-            renderer.invalidCommand();
+            ServerFacade.renderer.invalidCommand();
             return;
         }
-        activeGame = facade.observe(input);
     }
 }
