@@ -1,27 +1,30 @@
 package ui;
-import chess.ChessBoard;
-import chess.ChessGame;
-import chess.ChessPiece;
-import chess.ChessPosition;
+import chess.*;
 import client.ClientMain;
 import model.GameData;
-import java.util.ArrayList;
+
+import java.util.*;
 
 public class Renderer {
 
     static final String EMPTY_WHITE = EscapeSequences.SET_BG_COLOR_WHITE + " " + EscapeSequences.EMPTY + " ";
     static final String EMPTY_BLACK = EscapeSequences.SET_BG_COLOR_BLACK + " " + EscapeSequences.EMPTY + " ";
+    static final String EMPTY_VALID = EscapeSequences.SET_BG_COLOR_DARK_GREEN + " " + EscapeSequences.EMPTY + " ";
+    static final String EMPTY_SELECT = EscapeSequences.SET_BG_COLOR_BLUE + " " + EscapeSequences.EMPTY + " ";
     static final String OPEN_WHITE = EscapeSequences.SET_BG_COLOR_WHITE + " ";
     static final String OPEN_BLACK = EscapeSequences.SET_BG_COLOR_BLACK + " ";
+    static final String OPEN_VALID = EscapeSequences.SET_BG_COLOR_DARK_GREEN + " ";
+    static final String OPEN_SELECT = EscapeSequences.SET_BG_COLOR_BLUE + " ";
 
+
+
+    // ---------- Static Renders ----------
     public void introString() {
         System.out.println("Welcome to this glorious mess. Please Log In, Register, or Type 'Help' for assistance.");
     }
-
     public void invalidCommand() {
         System.out.println("Invalid command. Please enter a valid command or type 'help' for a list of commands.");
     }
-
     public void help(ClientMain.States state) {
         //universal commands
         System.out.println("Here are the current valid commands:");
@@ -50,7 +53,13 @@ public class Renderer {
         }
 
     }
+    private enum squareTypes{
+        NORMAL,
+        SELECTED,
+        VALID
+    }
 
+// ---------- Dynamic Rendering ----------
     public void list(ArrayList<GameData> games) {
         //todo: potential for status
         System.out.print(EscapeSequences.SET_BG_COLOR_WHITE + EscapeSequences.SET_TEXT_COLOR_BLACK + EscapeSequences.SET_TEXT_BOLD);
@@ -89,19 +98,37 @@ public class Renderer {
                     + EscapeSequences.RESET_BG_COLOR + "\n" + EscapeSequences.RESET_TEXT_COLOR);
         }
     }
+    public void renderBoardWhite(ChessGame game, String validMovePiece) {
+        // Get the board and valid moves if applicable
+        ChessBoard board = game.getBoard();
+        Collection<ChessMove> validMovesVector = null;
+        ChessPosition piecePosition = null;
+        if (validMovePiece!= null){
+            piecePosition = parsePosition(validMovePiece);
+            if (board.getPiece(piecePosition) != null){
+                validMovesVector = game.validMoves(parsePosition(validMovePiece));
+            }
+        }
 
-    public void renderBoardWhite(GameData game) {
         System.out.print("\033[H\033[2J");
         System.out.flush();
 
-        ChessBoard board = game.game().getBoard();
         System.out.print(EMPTY_BLACK  + "   a    b    c    d    e    f    g    h  "
                 + EMPTY_BLACK + EscapeSequences.RESET_BG_COLOR + "\n");
         for (int i=8; i>0; i--){ // iterate column-wise
-
             String rowString = OPEN_BLACK + "  " + i + "  ";
-            for (int j=1; j<9; j++){ // iterate row-wise
-                rowString = rowString.concat(renderSquare(board, i, j));
+            for (int j=1; j<9; j++){// iterate row-wise
+                ChessPosition renderPosition = new ChessPosition (i,j);
+                ChessMove move = new ChessMove(piecePosition, renderPosition, null);
+                if (piecePosition!= null &&
+                        piecePosition.getColumn() == renderPosition.getColumn() &&
+                        piecePosition.getRow() == renderPosition.getRow()){
+                    rowString = rowString.concat(renderSquare(board, renderPosition, squareTypes.SELECTED));
+                } else if (validMovesVector != null && validMovesVector.contains(move)){
+                    rowString = rowString.concat(renderSquare(board, renderPosition, squareTypes.VALID));
+                } else {
+                    rowString = rowString.concat(renderSquare(board, renderPosition, squareTypes.NORMAL));
+                }
             }
             rowString = rowString.concat(OPEN_BLACK + " " + i + "  ");
             rowString = rowString.concat(EscapeSequences.RESET_BG_COLOR+"\n");
@@ -110,80 +137,92 @@ public class Renderer {
         System.out.print(EMPTY_BLACK  + "   a    b    c    d    e    f    g    h  "
                 + EMPTY_BLACK + EscapeSequences.RESET_BG_COLOR + "\n");
     }
+    public void renderBoardBlack(ChessGame game, String validMovePiece) {
+        // Get the board and valid moves if applicable
+        ChessBoard board = game.getBoard();
+        Collection<ChessMove> validMovesVector = null;
+        ChessPosition piecePosition = null;
+        if (validMovePiece != null) {
+            piecePosition = parsePosition(validMovePiece);
+            if (board.getPiece(piecePosition) != null) {
+                validMovesVector = game.validMoves(parsePosition(validMovePiece));
+            }
+        }
 
-    public void renderBoardBlack(GameData game) {
         System.out.print("\033[H\033[2J");
         System.out.flush();
 
-        ChessBoard board = game.game().getBoard();
-        System.out.print(EMPTY_BLACK  + "   h    g    f    e    d    c    b    a  "
+        System.out.print(EMPTY_BLACK + "   a    b    c    d    e    f    g    h  "
                 + EMPTY_BLACK + EscapeSequences.RESET_BG_COLOR + "\n");
-        for (Integer i=1; i<9; i++){ // iterate column-wise
+        for (int i = 1; i < 9; i++) { // iterate column-wise
             String rowString = OPEN_BLACK + "  " + i + "  ";
-            for (Integer j=8; j>0; j--){ // iterate row-wise
-                rowString = rowString.concat(renderSquare(board, i, j));
+            for (int j = 1; j < 9; j++) {// iterate row-wise
+                ChessPosition renderPosition = new ChessPosition (i,j);
+                ChessMove move = new ChessMove(piecePosition, renderPosition, null);
+                if (piecePosition!= null &&
+                        piecePosition.getColumn() == renderPosition.getColumn() &&
+                        piecePosition.getRow() == renderPosition.getRow()){
+                    rowString = rowString.concat(renderSquare(board, renderPosition, squareTypes.SELECTED));
+                } else if (validMovesVector != null && validMovesVector.contains(move)){
+                    rowString = rowString.concat(renderSquare(board, renderPosition, squareTypes.VALID));
+                } else {
+                    rowString = rowString.concat(renderSquare(board, renderPosition, squareTypes.NORMAL));
+                }
             }
             rowString = rowString.concat(OPEN_BLACK + " " + i + "  ");
-            rowString = rowString.concat(EscapeSequences.RESET_BG_COLOR+"\n");
+            rowString = rowString.concat(EscapeSequences.RESET_BG_COLOR + "\n");
             System.out.print(rowString);
         }
-        System.out.print(EMPTY_BLACK + EscapeSequences.SET_TEXT_COLOR_WHITE + "   h    g    f    e    d    c    b    a  "
-                + EMPTY_BLACK + EscapeSequences.RESET_BG_COLOR + EscapeSequences.RESET_TEXT_COLOR + "\n");
-    }
-
-    public void renderMoveWhite(GameData game){
-
+        System.out.print(EMPTY_BLACK + "   a    b    c    d    e    f    g    h  "
+                + EMPTY_BLACK + EscapeSequences.RESET_BG_COLOR + "\n");
     }
 
     // ----------- Helpers ----------
-    private String renderSquare(ChessBoard board, Integer i, Integer j){
+    private String renderSquare(ChessBoard board, ChessPosition position, squareTypes type) {
         String rowString = "";
-        ChessPiece piece = board.getPiece(new ChessPosition(i,j));
-        boolean blackSquareCheck = (i % 2 == 0 && j % 2 == 0) || (i % 2 == 1 && j % 2 == 1);
+        ChessPiece piece = board.getPiece(position);
+        ChessGame.TeamColor pieceColor = null;
+        boolean blackSquareCheck = ((10+position.getRow()-position.getColumn())%2 == 0);
+    // Render an empty square
         if (piece == null) {
-            rowString = rowString.concat(blackSquareCheck ? EMPTY_BLACK : EMPTY_WHITE);
+            rowString = switch (type){
+                case NORMAL -> rowString.concat(blackSquareCheck ? EMPTY_BLACK : EMPTY_WHITE);
+                case VALID -> rowString.concat(EMPTY_VALID);
+                case SELECTED -> rowString.concat(EMPTY_SELECT);
+            };
             return rowString;
+        } else {
+            pieceColor = piece.getTeamColor();
         }
-
-        ChessGame.TeamColor pieceColor = piece.getTeamColor();
-        switch (piece.getPieceType()) {
-            case ChessPiece.PieceType.BISHOP:
-                rowString = rowString.concat(blackSquareCheck ? OPEN_BLACK : OPEN_WHITE);
-                rowString = rowString.concat(pieceColor == ChessGame.TeamColor.BLACK ?
-                        EscapeSequences.BLACK_BISHOP : EscapeSequences.WHITE_BISHOP);
-                rowString = rowString.concat(" ");
-                break;
-            case ChessPiece.PieceType.PAWN:
-                rowString = rowString.concat(blackSquareCheck ? OPEN_BLACK : OPEN_WHITE);
-                rowString = rowString.concat(pieceColor == ChessGame.TeamColor.BLACK ?
-                        EscapeSequences.BLACK_PAWN : EscapeSequences.WHITE_PAWN);
-                rowString = rowString.concat(" ");
-                break;
-            case ChessPiece.PieceType.KING:
-                rowString = rowString.concat(blackSquareCheck ? OPEN_BLACK : OPEN_WHITE);
-                rowString = rowString.concat(pieceColor == ChessGame.TeamColor.BLACK ?
-                        EscapeSequences.BLACK_KING : EscapeSequences.WHITE_KING);
-                rowString = rowString.concat(" ");
-                break;
-            case ChessPiece.PieceType.QUEEN:
-                rowString = rowString.concat(blackSquareCheck ? OPEN_BLACK : OPEN_WHITE);
-                rowString = rowString.concat(pieceColor == ChessGame.TeamColor.BLACK ?
-                        EscapeSequences.BLACK_QUEEN : EscapeSequences.WHITE_QUEEN);
-                rowString = rowString.concat(" ");
-                break;
-            case ChessPiece.PieceType.ROOK:
-                rowString = rowString.concat(blackSquareCheck ? OPEN_BLACK : OPEN_WHITE);
-                rowString = rowString.concat(pieceColor == ChessGame.TeamColor.BLACK ?
-                        EscapeSequences.BLACK_ROOK : EscapeSequences.WHITE_ROOK);
-                rowString = rowString.concat(" ");
-                break;
-            case ChessPiece.PieceType.KNIGHT:
-                rowString = rowString.concat(blackSquareCheck ? OPEN_BLACK : OPEN_WHITE);
-                rowString = rowString.concat(pieceColor == ChessGame.TeamColor.BLACK ?
-                        EscapeSequences.BLACK_KNIGHT : EscapeSequences.WHITE_KNIGHT);
-                rowString = rowString.concat(" ");
-                break;
-        }
+    // Render a square with a piece in it
+        rowString = switch (type){
+            case NORMAL -> rowString.concat(blackSquareCheck ? OPEN_BLACK : OPEN_WHITE);
+            case VALID -> rowString.concat(OPEN_VALID);
+            case SELECTED -> rowString.concat(OPEN_SELECT);
+        };
+        rowString = switch (piece.getPieceType()) {
+            case ChessPiece.PieceType.BISHOP -> rowString.concat(pieceColor == ChessGame.TeamColor.BLACK ?
+                    EscapeSequences.BLACK_BISHOP : EscapeSequences.WHITE_BISHOP);
+            case ChessPiece.PieceType.PAWN -> rowString.concat(pieceColor == ChessGame.TeamColor.BLACK ?
+                    EscapeSequences.BLACK_PAWN : EscapeSequences.WHITE_PAWN);
+            case ChessPiece.PieceType.KING -> rowString.concat(pieceColor == ChessGame.TeamColor.BLACK ?
+                    EscapeSequences.BLACK_KING : EscapeSequences.WHITE_KING);
+            case ChessPiece.PieceType.QUEEN -> rowString.concat(pieceColor == ChessGame.TeamColor.BLACK ?
+                    EscapeSequences.BLACK_QUEEN : EscapeSequences.WHITE_QUEEN);
+            case ChessPiece.PieceType.ROOK -> rowString.concat(pieceColor == ChessGame.TeamColor.BLACK ?
+                    EscapeSequences.BLACK_ROOK : EscapeSequences.WHITE_ROOK);
+            case ChessPiece.PieceType.KNIGHT -> rowString.concat(pieceColor == ChessGame.TeamColor.BLACK ?
+                    EscapeSequences.BLACK_KNIGHT : EscapeSequences.WHITE_KNIGHT);
+        };
+        rowString = rowString.concat(" ");
         return rowString;
+    }
+    private ChessPosition parsePosition(String parse){
+        var position = parse.toCharArray();
+        Map<String, Integer> letters = Map.of(
+                "a", 1, "b", 2, "c", 3, "d", 4, "e", 5, "f",6, "g", 7, "h", 8);
+        Map<String, Integer> numbers = Map.of(
+                "1", 1, "2", 2, "3", 3, "4", 4, "5", 5, "6",6, "7", 7, "8", 8);
+        return new ChessPosition(numbers.get(Character.toString(position[1])), letters.get(Character.toString(position[0])));
     }
 }

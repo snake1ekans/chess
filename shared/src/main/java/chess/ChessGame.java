@@ -78,7 +78,6 @@ public class ChessGame {
         return getTeamTurn() == teamColor && valids.isEmpty() && isInCheck(teamColor);
     }
 
-
     public boolean isInStalemate(TeamColor teamColor) {
         Collection<ChessMove> valids = new ArrayList<>(getAllValids(teamColor));
         return getTeamTurn() == teamColor && valids.isEmpty() && !isInCheck(teamColor);
