@@ -1,18 +1,28 @@
 package client;
 
+import com.google.gson.Gson;
 import jakarta.websocket.*;
+import model.AuthData;
+import websocket.commands.UserGameCommand;
+import websocket.messages.LoadGameMessage;
+
+import java.io.IOException;
 import java.net.URI;
 
 public class GameplayManager extends Endpoint {
 
-    public Session session;
+    private final Session session;
+    private final Integer gameID;
+    private final AuthData auth;
 
-    public GameplayManager(Integer port, Integer GameId) throws Exception {
+    public GameplayManager(Integer port, Integer gameID, AuthData auth) throws Exception {
+        this.gameID = gameID;
+        this.auth = auth;
         String wsString = "ws://localhost:" + port + "/ws";
         URI uri = new URI(wsString);
         WebSocketContainer container = ContainerProvider.getWebSocketContainer();
         this.session = container.connectToServer(this, uri);
-        load(gameID);
+        connect(gameID);
 
 
         this.session.addMessageHandler(new MessageHandler.Whole<String>() {
@@ -25,7 +35,7 @@ public class GameplayManager extends Endpoint {
                         errorHandler();
                         break;
                     case ("LOAD_GAME"):
-                        loadHandler(context);
+                        loadHandler();
                         break;
                 }
 
@@ -37,8 +47,9 @@ public class GameplayManager extends Endpoint {
 
     }
 
-    public void load() {
-
+    public void connect(Integer gameID) throws IOException {
+        var connectMessage = new UserGameCommand(UserGameCommand.CommandType.CONNECT, auth.authToken(), gameID);
+        this.session.getBasicRemote().sendText(new Gson().toJson(connectMessage));
     }
 
     //----- Message Handlers -----

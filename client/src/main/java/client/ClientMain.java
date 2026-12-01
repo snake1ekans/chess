@@ -12,7 +12,6 @@ import java.util.regex.Pattern;
 public class ClientMain {
 
     public static ServerFacade facade = new ServerFacade(8080);
-    private static GameplayManager gameplayManager;
     public enum States {NO_LOGIN, LOGGED_IN, GAMEPLAY}
     public static HashMap<Function<String, Boolean>, String> validCommands;
     private static States userState = States.NO_LOGIN;
@@ -139,7 +138,7 @@ public class ClientMain {
         }
     }
     private static void register(String[] input){
-        if(userState!= States.LOGGED_IN){
+        if(userState!= States.NO_LOGIN){
             ServerFacade.renderer.invalidCommand();
             return;
         }
@@ -203,14 +202,9 @@ public class ClientMain {
             ServerFacade.renderer.invalidCommand();
             return;
         }
-
-        if (facade.join(input)){
+        if (facade.join(input)) {
             userState = States.GAMEPLAY;
-            gameplayManager = new GameplayManager(facade.getPort(), Integer.parseInt(input[2]));
-
         }
-
-
     }
     private static void observe(String[] input) throws Exception {
         if(userState!= States.LOGGED_IN){

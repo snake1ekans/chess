@@ -24,6 +24,7 @@ public class ServerFacade {
     public JoinRequestData joinedGame = null;
     public Integer port;
     public static Renderer renderer = new Renderer();
+    public static GameplayManager gameplayManager;
 
 
     public ServerFacade(Integer port) {
@@ -190,10 +191,9 @@ public class ServerFacade {
     return null;
     }
 
-
     //----- Websocket -----
     public Integer observe(String[] args) throws Exception {
-        new GameplayManager(port);
+        new GameplayManager(port, Integer.parseInt(args[2]), authData);
         return 0;
     }
 
@@ -219,7 +219,7 @@ public class ServerFacade {
         } else if (response.statusCode() == 401) {
             System.out.println("Missing Authorization. Please log out, log back in, and try again.");
         } else if (response.statusCode() == 200) {
-            new GameplayManager(port);
+            gameplayManager = new GameplayManager(port, Integer.parseInt(args[1]), authData);
             joinedGame = requestData;
             return true;
         }
