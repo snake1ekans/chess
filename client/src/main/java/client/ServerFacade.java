@@ -30,9 +30,7 @@ public class ServerFacade {
     public ServerFacade(Integer port) {
         this.port = port;
     }
-    public Integer getPort() {
-        return port;
-    }
+
     // functions with boolean return values can change the state of the program.
     // a True return means that the state will change to the appropriate state.
 
@@ -192,9 +190,9 @@ public class ServerFacade {
     }
 
     //----- Websocket -----
-    public Integer observe(String[] args) throws Exception {
+    public boolean observe(String[] args) throws Exception {
         new GameplayManager(port, Integer.parseInt(args[2]), authData);
-        return 0;
+        return true;
     }
 
     public boolean join(String[] args) throws Exception {
@@ -232,10 +230,13 @@ public class ServerFacade {
     public boolean leave() {
         return true; // todo: temp
     }
+
     public void move() {
 
     }
     public void resign() {
+        System.out.println("Are you sure you would like to resign? [Yes | No]");
+
 
     }
     public void highlight() {

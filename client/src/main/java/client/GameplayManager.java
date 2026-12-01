@@ -4,6 +4,8 @@ import com.google.gson.Gson;
 import jakarta.websocket.*;
 import model.AuthData;
 import websocket.commands.UserGameCommand;
+import websocket.messages.LoadGameMessage;
+import websocket.messages.ServerMessage;
 
 import java.io.IOException;
 import java.net.URI;
@@ -26,6 +28,7 @@ public class GameplayManager extends Endpoint {
 
         this.session.addMessageHandler(new MessageHandler.Whole<String>() {
             public void onMessage(String msg) {
+                var requestBody = new Gson().fromJson(msg, ServerMessage.class);
                 switch (msg) {
                     case ("NOTIFICATION"):
                         notifHandler();

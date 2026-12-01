@@ -12,7 +12,7 @@ import java.util.regex.Pattern;
 public class ClientMain {
 
     public static ServerFacade facade = new ServerFacade(8080);
-    public enum States {NO_LOGIN, LOGGED_IN, GAMEPLAY}
+    public enum States {NO_LOGIN, LOGGED_IN, GAMEPLAY, OBSERVE}
     public static HashMap<Function<String, Boolean>, String> validCommands;
     public static HashMap<Function<String, Boolean>, String> gameplayCommands;
     private static States userState = States.NO_LOGIN;
@@ -45,7 +45,7 @@ public class ClientMain {
         initializeCommands();
         ServerFacade.renderer.introString();
         while (true) {
-            if (userState !=States.GAMEPLAY) {
+            if (userState == States.NO_LOGIN || userState == States.LOGGED_IN) {
                 String[] input = readInput();
                 switch (input[0]) {
                     case ("quit"):
@@ -86,13 +86,33 @@ public class ClientMain {
                         facade.redraw();
                         break;
                     case ("leave"):
-                        facade.leave();
+                        if (facade.leave()){
+                            userState = States.LOGGED_IN;
+                        }
                         break;
                     case ("move"):
                         facade.move();
                         break;
                     case ("resign"):
                         facade.resign();
+                        break;
+                    case ("highlight"):
+                        facade.highlight();
+                        break;
+                    default:
+                        ServerFacade.renderer.invalidCommand();
+                }
+            }
+            if (userState == States.OBSERVE){
+                String[] input = inGameReader();
+                switch (input[0]) {
+                    case ("help"):
+                        facade.help(userState);
+                        break;
+                    case ("leave"):
+                        if (facade.leave()) {
+                            userState = States.LOGGED_IN;
+                        }
                         break;
                     case ("highlight"):
                         facade.highlight();
