@@ -55,7 +55,6 @@ public class Renderer {
                     : EscapeSequences.SET_TEXT_COLOR_RED + game.whiteUsername();
             String blackRender = game.blackUsername() == null ? EscapeSequences.SET_TEXT_COLOR_GREEN + "OPEN" + " "
                     : EscapeSequences.SET_TEXT_COLOR_RED + game.blackUsername() + " ";
-
             boolean open = game.whiteUsername() == null || game.blackUsername() == null;
             System.out.print(EscapeSequences.SET_BG_COLOR_WHITE + EscapeSequences.SET_TEXT_COLOR_BLACK + "| ");
             System.out.print(EscapeSequences.SET_TEXT_COLOR_BLUE + game.gameID());
@@ -124,6 +123,9 @@ public class Renderer {
                 + EMPTY_BLACK + EscapeSequences.RESET_BG_COLOR + EscapeSequences.RESET_TEXT_COLOR + "\n");
     }
 
+    public void renderMoveWhite(GameData game){
+
+    }
 
     // ----------- Helpers ----------
     private String renderSquare(ChessBoard board, Integer i, Integer j){

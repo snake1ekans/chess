@@ -2,29 +2,30 @@ package client;
 
 import jakarta.websocket.*;
 import java.net.URI;
-import java.util.Objects;
-import java.util.Scanner;
 
 public class GameplayManager extends Endpoint {
 
     public Session session;
 
-    public GameplayManager() throws Exception {
-        URI uri = new URI("ws://localhost:8080/ws");
-        WebSocketContainer wsCtr = ContainerProvider.getWebSocketContainer();
-        this.session = wsCtr.connectToServer(this, uri);
+    public GameplayManager(Integer port, Integer GameId) throws Exception {
+        String wsString = "ws://localhost:" + port + "/ws";
+        URI uri = new URI(wsString);
+        WebSocketContainer container = ContainerProvider.getWebSocketContainer();
+        this.session = container.connectToServer(this, uri);
+        load(gameID);
+
 
         this.session.addMessageHandler(new MessageHandler.Whole<String>() {
             public void onMessage(String msg) {
                 switch (msg) {
                     case ("NOTIFICATION"):
-                        notifHelper();
+                        notifHandler();
                         break;
                     case ("ERROR"):
-                        errorHelper();
+                        errorHandler();
                         break;
                     case ("LOAD_GAME"):
-                        loadHelper();
+                        loadHandler(context);
                         break;
                 }
 
@@ -36,17 +37,23 @@ public class GameplayManager extends Endpoint {
 
     }
 
-    //----- Message Helpers -----
-    private void notifHelper() {
+    public void load() {
 
     }
 
-    private void errorHelper() {
+    //----- Message Handlers -----
+    private void notifHandler() {
 
     }
-    private void loadHelper() {
+
+    private void errorHandler() {
 
     }
+    private void loadHandler() {
+
+    }
+
+
 
 
 

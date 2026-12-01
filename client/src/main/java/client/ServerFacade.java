@@ -6,6 +6,7 @@ import model.AuthData;
 import model.GameData;
 import model.UserData;
 import model.JoinRequestData;
+import ui.Renderer;
 import java.lang.reflect.Type;
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -22,13 +23,21 @@ public class ServerFacade {
     public final HttpClient httpClient = HttpClient.newHttpClient();
     public JoinRequestData joinedGame = null;
     public Integer port;
-    
+    public static Renderer renderer = new Renderer();
+
+
     public ServerFacade(Integer port) {
         this.port = port;
     }
-
+    public Integer getPort() {
+        return port;
+    }
     // functions with boolean return values can change the state of the program.
     // a True return means that the state will change to the appropriate state.
+
+    public void help(ClientMain.States userState) {
+        renderer.help(userState);
+    }
 
     // ----- http -----
     public boolean register(String[] args) throws Exception {
@@ -151,10 +160,10 @@ public class ServerFacade {
         }
         return true;
     }
-    public List<GameData> list() throws Exception {
+    public ArrayList<GameData> list() throws Exception {
         if (authCheck()) {
             System.out.println("Authorization error. Please restart your client.");
-            return new ArrayList<>();
+            return null;
         }
         System.out.println("Fetching Games.");
         String urlstring = "http://localhost:" + port + "/game";
@@ -172,16 +181,23 @@ public class ServerFacade {
             System.out.println("Missing Authorization. Please log out, log back in, and try again.");
         } else if (response.statusCode() == 200) {
             Type listType = new TypeToken<Map<String, List<GameData>>>(){}.getType();
-            Map<String, List<GameData>> gamesMap =  new Gson().fromJson(response.body(), listType);
+
+            // todo: see if this type error shows up again
+            Map<String, ArrayList<GameData>> gamesMap =  new Gson().fromJson(response.body(), listType);
+            renderer.list(gamesMap.get("games"));
             return gamesMap.get("games");
         }
-        return new ArrayList<>();
-    }
-    public GameData observe(String[] args) throws Exception {
-        websocketConnect();
+    return null;
     }
 
-    public GameData join(String[] args) throws Exception {
+
+    //----- Websocket -----
+    public Integer observe(String[] args) throws Exception {
+        new GameplayManager(port);
+        return 0;
+    }
+
+    public boolean join(String[] args) throws Exception {
         if (args.length < 3){
             System.out.println("Missing arguments. Please enter new data.");
         }
@@ -196,32 +212,19 @@ public class ServerFacade {
                 .header("Authorization", authData.authToken())
                 .build();
         HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
-
-
-        try{
-            if (joinOrLeave(joinRequest)) {
-                joinedGame = joinRequest;
-                return true;
-            } else {
-                return false;
-            }
-        } catch (NumberFormatException n) {
-            System.out.println("Invalid game ID. Try again.");
-            return false;
-        } catch (Exception e) {
-            System.out.println("Server Error. Try again.");
+        if (response.statusCode() == 500) {
+            System.out.println("Server Error. Please try again.");
+        } else if (response.statusCode() == 400) {
+            System.out.println("Missing Information. Please reenter information and try again.");
+        } else if (response.statusCode() == 401) {
+            System.out.println("Missing Authorization. Please log out, log back in, and try again.");
+        } else if (response.statusCode() == 200) {
+            new GameplayManager(port);
+            joinedGame = requestData;
+            return true;
         }
-        return false;
+    return false;
     }
-
-
-    //join 2: electric boogaloo
-    public void join2() throws Exception {
-        System.out.println("Joining Game");
-        new GameplayManager();
-
-    }
-
 
     public boolean leave() {
         return true; // todo: temp

@@ -12,15 +12,10 @@ import java.util.regex.Pattern;
 public class ClientMain {
 
     public static ServerFacade facade = new ServerFacade(8080);
+    private static GameplayManager gameplayManager;
     public enum States {NO_LOGIN, LOGGED_IN, GAMEPLAY}
-    public enum RenderType {WHITE, BLACK, OBSERVE}
     public static HashMap<Function<String, Boolean>, String> validCommands;
-    public static Integer activeGame = null;
-    public static String activeUser = null;
     private static States userState = States.NO_LOGIN;
-    private static RenderType renderType = RenderType.OBSERVE;
-    static HashMap<Integer, String> idMap = null;
-
     private static void initializeCommands() {
         validCommands = new HashMap<>();
         validCommands.put(x -> Pattern.matches("^[Hh]elp|^h", x), "help");
@@ -119,7 +114,8 @@ public class ClientMain {
         return splitInput;
     }
 
-    //--------- Helpers ---------
+//--------- Helpers ---------
+
     private static void quit() throws IOException {
         System.out.println("Are you sure you would like to quit? [Yes | No]");
         String in = readInput()[0];
@@ -163,7 +159,6 @@ public class ClientMain {
         try {
             if (facade.login(input)) {
                 userState = States.LOGGED_IN;
-                activeUser = input[1];
             }
         } catch (Exception e) {
             System.out.println("Server Error. Please restart.");
@@ -208,10 +203,12 @@ public class ClientMain {
             ServerFacade.renderer.invalidCommand();
             return;
         }
-        if (facade.join(input)!=-1){
+
+        if (facade.join(input)){
+            userState = States.GAMEPLAY;
+            gameplayManager = new GameplayManager(facade.getPort(), Integer.parseInt(input[2]));
 
         }
-        renderType = Objects.equals(input[3], "BLACK") ? RenderType.WHITE : RenderType.BLACK;
 
 
     }

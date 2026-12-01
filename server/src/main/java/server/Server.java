@@ -8,6 +8,7 @@ import io.javalin.websocket.WsConfig;
 import model.AuthData;
 import model.GameData;
 import model.UserData;
+import server.websocket.WebsocketHandler;
 import service.AuthService;
 import service.GameService;
 import model.JoinRequestData;
@@ -21,7 +22,8 @@ public class Server {
     private final Javalin javalin; //server obj
     private final AuthService authService; // AuthService object
     private final GameService gameService; // AuthService object
-    private final UserService userService; // AuthService object
+    private final UserService userService;
+    private final WebsocketHandler websocketHandler = new WebsocketHandler();
 
 
     // ------- Publics ---------
@@ -152,15 +154,16 @@ public class Server {
         }
     }
     private void gameplayHandler(WsConfig wsConfig) {
-        wsConfig.onConnect(context -> context.enableAutomaticPings(30, TimeUnit.SECONDS));
-        wsConfig.onClose(context -> System.out.println("connection closed"));
+        wsConfig.onConnect(websocketHandler);
+        wsConfig.onMessage(websocketHandler);
+        wsConfig.onClose(websocketHandler);
     }
     private void clearHandler(Context context){
         try {
             authService.deleteDB();
             userService.deleteDB();
             gameService.deleteDB();
-        } catch (DatabaseException n ) {
+        } catch (DatabaseException n) {
             serverErrorHelper(context);
         }
     }
