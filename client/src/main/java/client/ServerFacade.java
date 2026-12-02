@@ -1,6 +1,9 @@
 package client;
 
 import chess.ChessGame;
+import chess.ChessMove;
+import chess.ChessPiece;
+import chess.ChessPosition;
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 import model.AuthData;
@@ -8,8 +11,8 @@ import model.GameData;
 import model.UserData;
 import model.JoinRequestData;
 import ui.Renderer;
-import websocket.messages.ServerMessage;
 
+import java.io.IOException;
 import java.lang.reflect.Type;
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -18,28 +21,26 @@ import java.net.http.HttpResponse;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
+import java.util.regex.Pattern;
 
 import static java.lang.Thread.sleep;
-
 
 public class ServerFacade {
 
     public AuthData authData;
     public final HttpClient httpClient = HttpClient.newHttpClient();
-    public JoinRequestData joinedGame = null;
+    public String boardColor;
     public Integer port;
     public static Renderer renderer = new Renderer();
     public static GameplayManager gameplayManager;
     public ChessGame activeGame;
 
+    // functions with boolean return values can change the state of the program.
+    // a True return means that the state will change to the appropriate state.
 
     public ServerFacade(Integer port) {
         this.port = port;
     }
-
-    // functions with boolean return values can change the state of the program.
-    // a True return means that the state will change to the appropriate state.
 
     public void help(ClientMain.States userState) {
         renderer.help(userState);
@@ -198,16 +199,10 @@ public class ServerFacade {
 
     //----- Websocket -----
     public boolean observe(String[] args) throws Exception {
-        gameplayManager = new GameplayManager(port, Integer.parseInt(args[1]), authData);
+        gameplayManager = new GameplayManager(port, Integer.parseInt(args[1]), authData, renderer, "WHITE");
         //todo: figure out a more elegant way to do this
-        while (gameplayManager.activeGame == null){
-            sleep(100);
-        }
-        activeGame = gameplayManager.activeGame.game();
-        renderer.renderBoard(activeGame, null, "WHITE");
         return true;
     }
-
     public boolean join(String[] args) throws Exception {
         if (args.length < 3){
             System.out.println("Missing arguments. Please enter new data.");
@@ -230,31 +225,40 @@ public class ServerFacade {
         } else if (response.statusCode() == 401) {
             System.out.println("Missing Authorization. Please log out, log back in, and try again.");
         } else if (response.statusCode() == 200) {
-            gameplayManager = new GameplayManager(port, Integer.parseInt(args[1]), authData);
-            joinedGame = requestData;
-
-            //todo: figure out a more elegant way to do this
-            while (gameplayManager.activeGame == null){
-                sleep(100);
-            }
-            activeGame = gameplayManager.activeGame.game();
-            renderer.renderBoard(activeGame, null, joinedGame.playerColor());
+            gameplayManager = new GameplayManager(port, Integer.parseInt(args[1]),
+                    authData, renderer, requestData.playerColor());
             return true;
         }
     return false;
     }
-
     public void redraw() {
-        activeGame = gameplayManager.redraw();
-
+        gameplayManager.redraw();
     }
     public boolean leave() {
         return true; // todo: temp
     }
 
-    public void move() {
-
+    public void move(String [] args) {
+        var position = args[1].toCharArray();
+        Map<String, Integer> letters = Map.of(
+                "a", 1, "b", 2, "c", 3, "d", 4, "e", 5, "f",6, "g", 7, "h", 8);
+        Map<String, Integer> numbers = Map.of(
+                "1", 1, "2", 2, "3", 3, "4", 4, "5", 5, "6",6, "7", 7, "8", 8);
+        ChessPosition origin = new ChessPosition(
+                numbers.get(Character.toString(position[1])), letters.get(Character.toString(position[0])));
+        ChessPosition destination = new ChessPosition(
+                numbers.get(Character.toString(position[3])), letters.get(Character.toString(position[2])));
+        ChessPiece.PieceType promotion = (args.length>2) ?  parsePromotion(args[2]):null;
+        ChessMove parsedMove = new ChessMove(origin, destination, promotion);
+        try {
+            gameplayManager.move(parsedMove);
+        } catch (IOException e){
+            System.out.println("Move command failed");
+        }
     }
+
+
+
     public void resign() {
         System.out.println("Are you sure you would like to resign? [Yes | No]");
 
@@ -272,5 +276,17 @@ public class ServerFacade {
     private boolean authCheck(){
         return authData == null;
     }
-
+    private ChessPiece.PieceType parsePromotion(String rawInput) {
+        if (Pattern.matches("^[Bb]ishop", rawInput)) {
+            return ChessPiece.PieceType.BISHOP;
+        } else if (Pattern.matches("^[Qq]een", rawInput)) {
+            return ChessPiece.PieceType.QUEEN;
+        } else if (Pattern.matches("^[Rr]ook", rawInput)) {
+            return ChessPiece.PieceType.ROOK;
+        } else if (Pattern.matches("^[Kk]night", rawInput)) {
+            return ChessPiece.PieceType.KNIGHT;
+        } else {
+            return null;
+        }
+    }
 }

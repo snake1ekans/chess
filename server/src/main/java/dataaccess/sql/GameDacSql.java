@@ -19,6 +19,10 @@ public class GameDacSql implements GameDAC {
 
     private static final int MAX_GAMES = 9999;
     ArrayList<Integer> usedIds = new ArrayList<>();
+    Map<ChessGame.Status, String> STATUS_KEY = Map.of(
+            ChessGame.Status.ACTIVE, "Active", ChessGame.Status.STALE, "Stalemate",
+            ChessGame.Status.VIC_B, "Black Win", ChessGame.Status.VIC_W, "White Win");
+
 
     public GameDacSql() throws DatabaseException {
         DatabaseManager.createDatabase();
@@ -53,18 +57,18 @@ public class GameDacSql implements GameDAC {
         var serializer = new Gson();
         var gameJSON = serializer.toJson(new ChessGame());
         try (Connection conn = getConnection()){
-            String s = "INSERT INTO games (id, gameName, game) VALUES (?, ?, ?);";
+            String s = "INSERT INTO games (id, gameName, game, status) VALUES (?, ?, ?,?);";
             var stat = conn.prepareStatement(s);
             stat.setInt(1, gameID);
             stat.setString(2, gameName);
             stat.setString(3, gameJSON);
+            stat.setString(4, "ACTIVE");
             stat.execute();
             return gameID;
         } catch(SQLException e){
             throw new DatabaseException("create game database failure");
         }
     }
-
     public List<GameData> listGames() {
         List<GameData> returnlist = new ArrayList<>();
         try (Connection conn = getConnection()){
@@ -83,7 +87,6 @@ public class GameDacSql implements GameDAC {
             return null;
         }
     }
-
     public GameData getGame(Integer gameID) {
         try (Connection conn = getConnection()){
             Statement stat = conn.createStatement();
@@ -101,7 +104,6 @@ public class GameDacSql implements GameDAC {
             throw new DatabaseException("delete database failure");
         }
     }
-
     public void joinGame(JoinRequestData joinRequestData) throws DataAccessException {
         try (Connection conn = getConnection()){
             if (joinRequestData.gameID() == null) {
@@ -130,6 +132,18 @@ public class GameDacSql implements GameDAC {
         }
     }
 
+    public void updateGame(ChessGame game, Integer gameID) {
+        try (Connection conn = getConnection()){
+            Statement stat = conn.createStatement();
+            var serializer = new Gson();
+            var encryptedGame = serializer.toJson(game, ChessGame.class);
+
+            stat.execute("UPDATE games SET game = '" + encryptedGame +
+                    "', status = '" + game.status +"' WHERE id = " + gameID + ";");
+        } catch(SQLException e){
+            throw new DatabaseException("delete database failure");
+        }
+    }
     public void deleteAll() {
         try (Connection conn = getConnection()){
             Statement stat = conn.createStatement();

@@ -7,10 +7,23 @@ import java.util.*;
  */
 public class ChessGame {
 
+    public enum TeamColor {
+        WHITE,
+        BLACK
+    }
+    public enum Status {
+        ACTIVE,
+        VIC_W,
+        VIC_B,
+        STALE
+    }
+    public Status status;
+
     public ChessGame() {
         setBoard(new ChessBoard());
         board.resetBoard();
         setTeamTurn(TeamColor.WHITE);
+        status = Status.ACTIVE;
     }
 
     private TeamColor currTurn;
@@ -27,10 +40,6 @@ public class ChessGame {
     }
     public void setTeamTurn(TeamColor team) {
         currTurn = team;
-    }
-    public enum TeamColor {
-        WHITE,
-        BLACK
     }
 
     public Collection<ChessMove> validMoves(ChessPosition startPosition) {
@@ -75,13 +84,23 @@ public class ChessGame {
 
     public boolean isInCheckmate(TeamColor teamColor) {
         Collection<ChessMove> valids = new ArrayList<>(getAllValids(teamColor));
-        return getTeamTurn() == teamColor && valids.isEmpty() && isInCheck(teamColor);
+        boolean state = getTeamTurn() == teamColor && valids.isEmpty() && isInCheck(teamColor);
+        if (state){
+            status = currTurn == TeamColor.WHITE ? Status.VIC_W : Status.VIC_B;
+            //todo: fix this if the victory statuses aren't working
+        }
+        return state;
     }
 
     public boolean isInStalemate(TeamColor teamColor) {
         Collection<ChessMove> valids = new ArrayList<>(getAllValids(teamColor));
-        return getTeamTurn() == teamColor && valids.isEmpty() && !isInCheck(teamColor);
+        boolean state = getTeamTurn() == teamColor && valids.isEmpty() && !isInCheck(teamColor);
+        if (state) {
+            status = Status.STALE;
+        }
+        return state;
     }
+
 
     // ------ helpers -----
 

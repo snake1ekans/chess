@@ -94,7 +94,7 @@ public class ClientMain {
                         }
                         break;
                     case ("move"):
-                        facade.move();
+                        facade.move(input);
                         break;
                     case ("resign"):
                         facade.resign();
@@ -273,6 +273,8 @@ public class ClientMain {
             ServerFacade.renderer.invalidCommand();
             return;
         }
-        facade.observe(input);
+        if (facade.observe(input)) {
+            userState = States.OBSERVE;
+        }
     }
 }

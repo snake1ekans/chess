@@ -1,10 +1,13 @@
 package client;
 
 import chess.ChessGame;
+import chess.ChessMove;
 import com.google.gson.Gson;
 import jakarta.websocket.*;
 import model.AuthData;
 import model.GameData;
+import ui.Renderer;
+import websocket.commands.MakeMoveCommand;
 import websocket.commands.UserGameCommand;
 import websocket.messages.LoadGameMessage;
 import websocket.messages.NotificationMessage;
@@ -17,11 +20,15 @@ public class GameplayManager extends Endpoint {
     private final Session session;
     private final Integer gameID;
     private final AuthData auth;
+    public String boardColor;
     public GameData activeGame;
+    public Renderer renderer;
 
-    public GameplayManager(Integer port, Integer gameID, AuthData auth) throws Exception {
+    public GameplayManager(Integer port, Integer gameID, AuthData auth, Renderer renderer, String boardColor) throws Exception {
         this.gameID = gameID;
         this.auth = auth;
+        this.boardColor = boardColor;
+        this.renderer = renderer;
         String wsString = "ws://localhost:" + port + "/ws";
         URI uri = new URI(wsString);
         WebSocketContainer container = ContainerProvider.getWebSocketContainer();
@@ -37,6 +44,7 @@ public class GameplayManager extends Endpoint {
                         var loadRequest = deserializer.fromJson(msg, LoadGameMessage.class);
                         GameData game = loadRequest.getGame();
                         activeGame = loadHandler(game);
+                        renderer.renderBoard(activeGame.game(), null, boardColor);
                         break;
                     case NOTIFICATION:
                         var notification = deserializer.fromJson(msg, NotificationMessage.class);
@@ -69,8 +77,17 @@ public class GameplayManager extends Endpoint {
         var connectMessage = new UserGameCommand(UserGameCommand.CommandType.CONNECT, auth.authToken(), gameID);
         this.session.getBasicRemote().sendText(new Gson().toJson(connectMessage));
     }
+    public void leave(Integer gameID) throws IOException {
 
-    public ChessGame redraw(){
-        return new ChessGame();
+    }
+
+    public void move(ChessMove move) throws IOException {
+        var moveMessage = new MakeMoveCommand(UserGameCommand.CommandType.MAKE_MOVE, auth.authToken(), gameID, move);
+        this.session.getBasicRemote().sendText(new Gson().toJson(moveMessage));
+
+    }
+
+    public void redraw() {
+        renderer.renderBoard(activeGame.game(), null, boardColor);
     }
 }
