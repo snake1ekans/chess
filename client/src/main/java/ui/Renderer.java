@@ -97,8 +97,8 @@ public class Renderer {
                     + EscapeSequences.RESET_BG_COLOR + "\n" + EscapeSequences.RESET_TEXT_COLOR);
         }
     }
-    public void renderBoard(ChessGame game, String validMovePiece, String color){
-        if (Objects.equals(color, "WHITE")){
+    public void renderBoard(ChessGame game, String validMovePiece, ChessGame.TeamColor color){
+        if (Objects.equals(color, ChessGame.TeamColor.WHITE)){
             renderBoardWhite(game, validMovePiece);
         } else {
             renderBoardBlack(game, validMovePiece);

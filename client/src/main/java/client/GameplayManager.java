@@ -9,25 +9,27 @@ import model.GameData;
 import ui.Renderer;
 import websocket.commands.MakeMoveCommand;
 import websocket.commands.UserGameCommand;
+import websocket.messages.ErrorMessage;
 import websocket.messages.LoadGameMessage;
 import websocket.messages.NotificationMessage;
 import websocket.messages.ServerMessage;
 import java.io.IOException;
 import java.net.URI;
+import java.util.Objects;
 
 public class GameplayManager extends Endpoint {
 
     private final Session session;
     private final Integer gameID;
     private final AuthData auth;
-    public String boardColor;
+    public ChessGame.TeamColor boardColor;
     public GameData activeGame;
     public Renderer renderer;
 
-    public GameplayManager(Integer port, Integer gameID, AuthData auth, Renderer renderer, String boardColor) throws Exception {
+    public GameplayManager(Integer port, Integer gameID, AuthData auth, Renderer renderer, String color) throws Exception {
         this.gameID = gameID;
         this.auth = auth;
-        this.boardColor = boardColor;
+        this.boardColor = (Objects.equals(color, "BLACK"))? ChessGame.TeamColor.BLACK : ChessGame.TeamColor.WHITE;
         this.renderer = renderer;
         String wsString = "ws://localhost:" + port + "/ws";
         URI uri = new URI(wsString);
@@ -49,7 +51,8 @@ public class GameplayManager extends Endpoint {
                     case NOTIFICATION:
                         var notification = deserializer.fromJson(msg, NotificationMessage.class);
                     case ERROR:
-
+                        var err = deserializer.fromJson(msg, ErrorMessage.class);
+                        errorHandler(err);
                 }
             }
         });
@@ -65,9 +68,19 @@ public class GameplayManager extends Endpoint {
 
     }
 
-    private void errorHandler() {
-
+    private void errorHandler(ErrorMessage errorMessage) {
+        if (errorMessage.errType== ErrorMessage.ERR_TYPE.USER_BAD_DATA){
+            // move out of turn
+            if (activeGame.game().getTeamTurn() != boardColor){
+                String userString = errorMessage.errorText +
+                        " Please wait until your opponent has moved and try again.";
+                System.out.print(userString);
+//            } else if () {
+//
+            }
+        }
     }
+
     private GameData loadHandler(GameData game) {
         return game;
     }

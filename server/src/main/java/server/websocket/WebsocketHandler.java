@@ -11,7 +11,9 @@ import model.AuthData;
 import model.GameData;
 import org.jetbrains.annotations.NotNull;
 import websocket.commands.MakeMoveCommand;
+import websocket.messages.ErrorMessage;
 import websocket.messages.LoadGameMessage;
+import websocket.messages.NotificationMessage;
 import websocket.messages.ServerMessage;
 import java.io.IOException;
 import java.util.HashMap;
@@ -81,15 +83,17 @@ public class WebsocketHandler implements WsConnectHandler, WsCloseHandler, WsMes
         ChessGame game = metaData.game();
         ChessMove requestedMove = command.move;
 
-        // todo: write logic to catch
         try {
             game.makeMove(requestedMove);
+            gameDac.updateGame(game, metaData.gameID());
+            LoadGameMessage board = new LoadGameMessage(ServerMessage.ServerMessageType.LOAD_GAME, metaData);
+            String message = new Gson().toJson(board);
+            connection.send(message);
         } catch (InvalidMoveException e) {
-            //make a new statement with an error and don't update when trying to move a piece that's not your color
+            String msg = "Move not made.";
+            ErrorMessage err = new ErrorMessage(ServerMessage.ServerMessageType.NOTIFICATION, msg, ErrorMessage.ERR_TYPE.USER_BAD_DATA);
+            String message = new Gson().toJson(err);
+            connection.send(message);
         }
-        gameDac.updateGame(game, metaData.gameID());
-        LoadGameMessage board = new LoadGameMessage(ServerMessage.ServerMessageType.LOAD_GAME, metaData);
-        String message = new Gson().toJson(board);
-        connection.send(message);
     }
 }
