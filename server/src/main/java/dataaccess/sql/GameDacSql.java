@@ -31,6 +31,7 @@ public class GameDacSql implements GameDAC {
                         blackUsername VARCHAR(255),
                         gameName VARCHAR(255),
                         game VARCHAR(2048),
+                        status VARCHAR(255),
                         PRIMARY KEY (id));
                     """);
             stat.executeBatch();
@@ -52,11 +53,12 @@ public class GameDacSql implements GameDAC {
         var serializer = new Gson();
         var gameJSON = serializer.toJson(new ChessGame());
         try (Connection conn = getConnection()){
-            String s = "INSERT INTO games (id, gameName, game) VALUES (?, ?, ?);";
+            String s = "INSERT INTO games (id, gameName, game, status) VALUES (?, ?, ?);";
             var stat = conn.prepareStatement(s);
             stat.setInt(1, gameID);
             stat.setString(2, gameName);
             stat.setString(3, gameJSON);
+            stat.setString(3, "In-Progress");
             stat.execute();
             return gameID;
         } catch(SQLException e){
@@ -74,7 +76,8 @@ public class GameDacSql implements GameDAC {
             }
             do {
                 returnlist.add(new GameData(query.getInt("id"), query.getString("whiteUsername"),
-                        query.getString("blackUsername"), query.getString("gameName"), null));
+                        query.getString("blackUsername"), query.getString("gameName"),
+                        null, "In-Progress"));
             } while (query.next());
             return returnlist;
         } catch (SQLException e) {
@@ -93,7 +96,8 @@ public class GameDacSql implements GameDAC {
             ChessGame gameDecrypted = serializer.fromJson(res.getString("game"), ChessGame.class);
 
             return new GameData(res.getInt("id"), res.getString("whiteUsername"),
-                    res.getString("blackUsername"), res.getString("gameName"), gameDecrypted);
+                    res.getString("blackUsername"), res.getString("gameName"),
+                    gameDecrypted, res.getString("status"));
         } catch(SQLException e){
             throw new DatabaseException("delete database failure");
         }

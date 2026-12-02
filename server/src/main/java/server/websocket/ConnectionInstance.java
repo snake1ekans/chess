@@ -5,8 +5,9 @@ import org.eclipse.jetty.websocket.api.Session;
 
 public class ConnectionInstance implements Connection{
 
-    public ConnectionInstance() {
-
+    Session session;
+    public ConnectionInstance(Session session)  {
+        this.session = session;
     }
 
     @Override

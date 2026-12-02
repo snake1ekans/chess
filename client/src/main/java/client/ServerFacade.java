@@ -1,7 +1,9 @@
 package client;
 
+import chess.ChessGame;
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
+import dataaccess.sql.GameDacSql;
 import model.AuthData;
 import model.GameData;
 import model.UserData;
@@ -15,6 +17,7 @@ import java.net.http.HttpResponse;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 
 public class ServerFacade {
@@ -25,6 +28,7 @@ public class ServerFacade {
     public Integer port;
     public static Renderer renderer = new Renderer();
     public static GameplayManager gameplayManager;
+    public ChessGame activeGame;
 
 
     public ServerFacade(Integer port) {
@@ -134,7 +138,7 @@ public class ServerFacade {
             return false;
         }
         System.out.println("Creating Game.");
-        GameData game = new GameData(null, null, null, args[1], null);
+        GameData game = new GameData(null, null, null, args[1], null, "In-Progress");
         var jsonBody = new Gson().toJson(game);
         String urlstring = "http://localhost:" + port + "/game";
         HttpRequest request = HttpRequest.newBuilder()

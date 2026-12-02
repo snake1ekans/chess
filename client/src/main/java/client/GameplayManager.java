@@ -1,10 +1,13 @@
 package client;
 
 import com.google.gson.Gson;
+import dataaccess.sql.GameDacSql;
 import jakarta.websocket.*;
 import model.AuthData;
+import model.GameData;
 import websocket.commands.UserGameCommand;
 import websocket.messages.LoadGameMessage;
+import websocket.messages.NotificationMessage;
 import websocket.messages.ServerMessage;
 
 import java.io.IOException;
@@ -15,6 +18,7 @@ public class GameplayManager extends Endpoint {
     private final Session session;
     private final Integer gameID;
     private final AuthData auth;
+    public GameData activeGame;
 
     public GameplayManager(Integer port, Integer gameID, AuthData auth) throws Exception {
         this.gameID = gameID;
@@ -23,30 +27,30 @@ public class GameplayManager extends Endpoint {
         URI uri = new URI(wsString);
         WebSocketContainer container = ContainerProvider.getWebSocketContainer();
         this.session = container.connectToServer(this, uri);
-        connect(gameID);
-
 
         this.session.addMessageHandler(new MessageHandler.Whole<String>() {
-            public void onMessage(String msg) {
-                var requestBody = new Gson().fromJson(msg, ServerMessage.class);
-                switch (msg) {
-                    case ("NOTIFICATION"):
-                        notifHandler();
-                        break;
-                    case ("ERROR"):
-                        errorHandler();
-                        break;
-                    case ("LOAD_GAME"):
-                        loadHandler();
-                        break;
-                }
 
+            public void onMessage(String msg) {
+                Gson deserializer = new Gson();
+
+                var requestInit = deserializer.fromJson(msg, ServerMessage.class);
+                switch (requestInit.getServerMessageType()){
+                    case LOAD_GAME:
+                        var loadRequest = deserializer.fromJson(msg, LoadGameMessage.class);
+                        GameData game = loadRequest.getGame();
+                        activeGame = loadHandler(game);
+                        break;
+                    case NOTIFICATION:
+                        var notification = deserializer.fromJson(msg, NotificationMessage.class);
+                    case ERROR:
+
+                }
             }
         });
+        connect(gameID);
     }
 
     public void onOpen(Session session, EndpointConfig endpointConfig) {}
-
     public void connect(Integer gameID) throws IOException {
         var connectMessage = new UserGameCommand(UserGameCommand.CommandType.CONNECT, auth.authToken(), gameID);
         this.session.getBasicRemote().sendText(new Gson().toJson(connectMessage));
@@ -60,8 +64,8 @@ public class GameplayManager extends Endpoint {
     private void errorHandler() {
 
     }
-    private void loadHandler() {
-
+    private GameData loadHandler(GameData game) {
+        return game;
     }
 
 
