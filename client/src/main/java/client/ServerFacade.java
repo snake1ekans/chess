@@ -198,7 +198,13 @@ public class ServerFacade {
 
     //----- Websocket -----
     public boolean observe(String[] args) throws Exception {
-//        new GameplayManager(port, Integer.parseInt(args[2]), authData);
+        gameplayManager = new GameplayManager(port, Integer.parseInt(args[1]), authData);
+        //todo: figure out a more elegant way to do this
+        while (gameplayManager.activeGame == null){
+            sleep(100);
+        }
+        activeGame = gameplayManager.activeGame.game();
+        renderer.renderBoard(activeGame, null, "WHITE");
         return true;
     }
 
@@ -226,22 +232,20 @@ public class ServerFacade {
         } else if (response.statusCode() == 200) {
             gameplayManager = new GameplayManager(port, Integer.parseInt(args[1]), authData);
             joinedGame = requestData;
-            gameplayManager.connect(requestData.gameID());
+
+            //todo: figure out a more elegant way to do this
             while (gameplayManager.activeGame == null){
                 sleep(100);
             }
             activeGame = gameplayManager.activeGame.game();
-            if (Objects.equals(requestData.playerColor(), "WHITE")){
-                renderer.renderBoardWhite(activeGame, null);
-            } else {
-                renderer.renderBoardBlack(activeGame, null);
-            }
+            renderer.renderBoard(activeGame, null, joinedGame.playerColor());
             return true;
         }
     return false;
     }
 
     public void redraw() {
+        activeGame = gameplayManager.redraw();
 
     }
     public boolean leave() {

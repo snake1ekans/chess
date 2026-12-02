@@ -15,7 +15,11 @@ public class Renderer {
     static final String OPEN_BLACK = EscapeSequences.SET_BG_COLOR_BLACK + " ";
     static final String OPEN_VALID = EscapeSequences.SET_BG_COLOR_DARK_GREEN + " ";
     static final String OPEN_SELECT = EscapeSequences.SET_BG_COLOR_BLUE + " ";
-
+    private enum squareTypes{
+        NORMAL,
+        SELECTED,
+        VALID
+    }
 
 
     // ---------- Static Renders ----------
@@ -52,11 +56,6 @@ public class Renderer {
             System.out.println("\t- highlight [piece] - highlights the possible moves for the selected piece");
         }
 
-    }
-    private enum squareTypes{
-        NORMAL,
-        SELECTED,
-        VALID
     }
 
 // ---------- Dynamic Rendering ----------
@@ -98,7 +97,14 @@ public class Renderer {
                     + EscapeSequences.RESET_BG_COLOR + "\n" + EscapeSequences.RESET_TEXT_COLOR);
         }
     }
-    public void renderBoardWhite(ChessGame game, String validMovePiece) {
+    public void renderBoard(ChessGame game, String validMovePiece, String color){
+        if (Objects.equals(color, "WHITE")){
+            renderBoardWhite(game, validMovePiece);
+        } else {
+            renderBoardBlack(game, validMovePiece);
+        }
+    }
+    private void renderBoardWhite(ChessGame game, String validMovePiece) {
         // Get the board and valid moves if applicable
         ChessBoard board = game.getBoard();
         Collection<ChessMove> validMovesVector = null;
@@ -137,7 +143,7 @@ public class Renderer {
         System.out.print(EMPTY_BLACK  + "   a    b    c    d    e    f    g    h  "
                 + EMPTY_BLACK + EscapeSequences.RESET_BG_COLOR + "\n");
     }
-    public void renderBoardBlack(ChessGame game, String validMovePiece) {
+    private void renderBoardBlack(ChessGame game, String validMovePiece) {
         // Get the board and valid moves if applicable
         ChessBoard board = game.getBoard();
         Collection<ChessMove> validMovesVector = null;

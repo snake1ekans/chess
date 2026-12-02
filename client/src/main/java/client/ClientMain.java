@@ -71,6 +71,9 @@ public class ClientMain {
                     case ("play"):
                         join(input);
                         break;
+                    case ("observe"):
+                        observe(input);
+                        break;
                     default:
                         ServerFacade.renderer.invalidCommand();
                         break;
@@ -270,5 +273,6 @@ public class ClientMain {
             ServerFacade.renderer.invalidCommand();
             return;
         }
+        facade.observe(input);
     }
 }

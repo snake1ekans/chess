@@ -1,5 +1,6 @@
 package client;
 
+import chess.ChessGame;
 import com.google.gson.Gson;
 import jakarta.websocket.*;
 import model.AuthData;
@@ -44,14 +45,12 @@ public class GameplayManager extends Endpoint {
                 }
             }
         });
+        connect(gameID);
     }
     @Override
     public void onOpen(Session session, EndpointConfig endpointConfig) {}
 
-    public void connect(Integer gameID) throws IOException {
-        var connectMessage = new UserGameCommand(UserGameCommand.CommandType.CONNECT, auth.authToken(), gameID);
-        this.session.getBasicRemote().sendText(new Gson().toJson(connectMessage));
-    }
+
 
     //----- Message Handlers -----
     private void notifHandler() {
@@ -65,9 +64,13 @@ public class GameplayManager extends Endpoint {
         return game;
     }
 
+    // ------- Helpers from ServerFacade ---------
+    private void connect(Integer gameID) throws IOException {
+        var connectMessage = new UserGameCommand(UserGameCommand.CommandType.CONNECT, auth.authToken(), gameID);
+        this.session.getBasicRemote().sendText(new Gson().toJson(connectMessage));
+    }
 
-
-
-
-
+    public ChessGame redraw(){
+        return new ChessGame();
+    }
 }
