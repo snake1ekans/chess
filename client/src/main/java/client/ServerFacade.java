@@ -3,12 +3,13 @@ package client;
 import chess.ChessGame;
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
-import dataaccess.sql.GameDacSql;
 import model.AuthData;
 import model.GameData;
 import model.UserData;
 import model.JoinRequestData;
 import ui.Renderer;
+import websocket.messages.ServerMessage;
+
 import java.lang.reflect.Type;
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -18,6 +19,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+
+import static java.lang.Thread.sleep;
 
 
 public class ServerFacade {
@@ -138,7 +141,7 @@ public class ServerFacade {
             return false;
         }
         System.out.println("Creating Game.");
-        GameData game = new GameData(null, null, null, args[1], null, "In-Progress");
+        GameData game = new GameData(null, null, null, args[1], null);
         var jsonBody = new Gson().toJson(game);
         String urlstring = "http://localhost:" + port + "/game";
         HttpRequest request = HttpRequest.newBuilder()
@@ -195,7 +198,7 @@ public class ServerFacade {
 
     //----- Websocket -----
     public boolean observe(String[] args) throws Exception {
-        new GameplayManager(port, Integer.parseInt(args[2]), authData);
+//        new GameplayManager(port, Integer.parseInt(args[2]), authData);
         return true;
     }
 
@@ -223,6 +226,16 @@ public class ServerFacade {
         } else if (response.statusCode() == 200) {
             gameplayManager = new GameplayManager(port, Integer.parseInt(args[1]), authData);
             joinedGame = requestData;
+            gameplayManager.connect(requestData.gameID());
+            while (gameplayManager.activeGame == null){
+                sleep(100);
+            }
+            activeGame = gameplayManager.activeGame.game();
+            if (Objects.equals(requestData.playerColor(), "WHITE")){
+                renderer.renderBoardWhite(activeGame, null);
+            } else {
+                renderer.renderBoardBlack(activeGame, null);
+            }
             return true;
         }
     return false;
@@ -251,40 +264,9 @@ public class ServerFacade {
     }
 
 // ---------- helpers ----------
-    private boolean joinOrLeave(JoinRequestData requestData) throws Exception {
-        var jsonBody = new Gson().toJson(requestData);
-        String urlstring = "http://localhost:" + port + "/game";
-        HttpRequest request = HttpRequest.newBuilder()
-                .uri(new URI(urlstring))
-                .PUT(HttpRequest.BodyPublishers.ofString(jsonBody))
-                .header("Content-Type", "application/json")
-                .header("Authorization", authData.authToken())
-                .build();
-        HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
-        if (response.statusCode() == 500) {
-            System.out.println("Server Error. Please try again.");
-        } else if (response.statusCode() == 400) {
-            System.out.println("Missing Information. Please reenter information and try again.");
-        } else if (response.statusCode() == 401) {
-            System.out.println("Missing Authorization. Please log out, log back in, and try again.");
-        } else if (response.statusCode() == 403) {
-            System.out.println("Spot already taken. Please join another game.");
-        } else if (response.statusCode() == 200) {
-            joinedGame = requestData;
-            return true;
-        }
-        return false;
-    }
 
-
-    private void websocketConnect(){
-
-    }
     private boolean authCheck(){
         return authData == null;
     }
-
-
-
 
 }

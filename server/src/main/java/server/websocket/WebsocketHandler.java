@@ -1,6 +1,5 @@
 package server.websocket;
 
-import chess.ChessBoard;
 import chess.ChessGame;
 import chess.ChessMove;
 import chess.InvalidMoveException;
@@ -10,9 +9,8 @@ import dataaccess.sql.GameDacSql;
 import io.javalin.websocket.*;
 import model.AuthData;
 import model.GameData;
-import model.JoinRequestData;
+import org.jetbrains.annotations.NotNull;
 import websocket.commands.MakeMoveCommand;
-import websocket.commands.UserGameCommand;
 import websocket.messages.LoadGameMessage;
 import websocket.messages.ServerMessage;
 
@@ -35,7 +33,7 @@ public class WebsocketHandler implements WsConnectHandler, WsCloseHandler, WsMes
     }
 
     @Override
-    public void handleClose(WsCloseContext context) throws Exception {
+    public void handleClose(@NotNull WsCloseContext context) throws Exception {
         System.out.println("connection closed");
     }
 
@@ -79,8 +77,8 @@ public class WebsocketHandler implements WsConnectHandler, WsCloseHandler, WsMes
         //notify all other connections
     }
     private void leaveHandler(MakeMoveCommand requestBody, AuthData token) {
-        AuthData userName = authDac.getUsername(token); //get the authtoken
-        GameData game = gameDac.joinGame(new JoinRequestData(requestBody.getGameID(), playerColor, userName));
+//        AuthData userName = authDac.getUsername(token); //get the authtoken
+//        GameData game = gameDac.joinGame(new JoinRequestData(requestBody.getGameID(), playerColor, userName));
     }
     private void resignHandler(MakeMoveCommand requestBody) {
     }

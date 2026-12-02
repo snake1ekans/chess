@@ -1,7 +1,6 @@
 package client;
 
 import com.google.gson.Gson;
-import dataaccess.sql.GameDacSql;
 import jakarta.websocket.*;
 import model.AuthData;
 import model.GameData;
@@ -9,7 +8,6 @@ import websocket.commands.UserGameCommand;
 import websocket.messages.LoadGameMessage;
 import websocket.messages.NotificationMessage;
 import websocket.messages.ServerMessage;
-
 import java.io.IOException;
 import java.net.URI;
 
@@ -29,11 +27,10 @@ public class GameplayManager extends Endpoint {
         this.session = container.connectToServer(this, uri);
 
         this.session.addMessageHandler(new MessageHandler.Whole<String>() {
-
+            @Override
             public void onMessage(String msg) {
                 Gson deserializer = new Gson();
-
-                var requestInit = deserializer.fromJson(msg, ServerMessage.class);
+                ServerMessage requestInit = deserializer.fromJson(msg, ServerMessage.class);
                 switch (requestInit.getServerMessageType()){
                     case LOAD_GAME:
                         var loadRequest = deserializer.fromJson(msg, LoadGameMessage.class);
@@ -47,10 +44,10 @@ public class GameplayManager extends Endpoint {
                 }
             }
         });
-        connect(gameID);
     }
-
+    @Override
     public void onOpen(Session session, EndpointConfig endpointConfig) {}
+
     public void connect(Integer gameID) throws IOException {
         var connectMessage = new UserGameCommand(UserGameCommand.CommandType.CONNECT, auth.authToken(), gameID);
         this.session.getBasicRemote().sendText(new Gson().toJson(connectMessage));

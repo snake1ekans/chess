@@ -53,12 +53,11 @@ public class GameDacSql implements GameDAC {
         var serializer = new Gson();
         var gameJSON = serializer.toJson(new ChessGame());
         try (Connection conn = getConnection()){
-            String s = "INSERT INTO games (id, gameName, game, status) VALUES (?, ?, ?);";
+            String s = "INSERT INTO games (id, gameName, game) VALUES (?, ?, ?);";
             var stat = conn.prepareStatement(s);
             stat.setInt(1, gameID);
             stat.setString(2, gameName);
             stat.setString(3, gameJSON);
-            stat.setString(3, "In-Progress");
             stat.execute();
             return gameID;
         } catch(SQLException e){
@@ -77,7 +76,7 @@ public class GameDacSql implements GameDAC {
             do {
                 returnlist.add(new GameData(query.getInt("id"), query.getString("whiteUsername"),
                         query.getString("blackUsername"), query.getString("gameName"),
-                        null, "In-Progress"));
+                        null));
             } while (query.next());
             return returnlist;
         } catch (SQLException e) {
@@ -97,7 +96,7 @@ public class GameDacSql implements GameDAC {
 
             return new GameData(res.getInt("id"), res.getString("whiteUsername"),
                     res.getString("blackUsername"), res.getString("gameName"),
-                    gameDecrypted, res.getString("status"));
+                    gameDecrypted);
         } catch(SQLException e){
             throw new DatabaseException("delete database failure");
         }

@@ -1,7 +1,11 @@
 package server.websocket;
 
 import java.io.IOException;
+
+import com.google.gson.Gson;
 import org.eclipse.jetty.websocket.api.Session;
+import websocket.messages.LoadGameMessage;
+import websocket.messages.ServerMessage;
 
 public class ConnectionInstance implements Connection{
 
@@ -17,6 +21,6 @@ public class ConnectionInstance implements Connection{
 
     @Override
     public void send(String message) throws IOException {
-
+        this.session.getRemote().sendString(message);
     }
 }

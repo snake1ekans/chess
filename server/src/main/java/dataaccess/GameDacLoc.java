@@ -26,9 +26,9 @@ public class GameDacLoc implements GameDAC {
         Integer gameID = rng.nextInt(MAX_GAMES);
         ChessGame newGame = new ChessGame();
 
-        GameData gameData = new GameData(gameID, null, null, gameName, newGame, "In-Progress");
+        GameData gameData = new GameData(gameID, null, null, gameName, newGame);
         gamesMap.put(gameID, gameData);
-        GameData listGameData = new GameData(gameID, null, null, gameName, null,"In-Progress");
+        GameData listGameData = new GameData(gameID, null, null, gameName, null);
         listGamesMap.add(listGameData);
 
         return gameID;
@@ -53,12 +53,12 @@ public class GameDacLoc implements GameDAC {
                 throw new DataConflictException("slot already taken");
             }
             GameData updatedGame = new GameData(target.gameID(), target.whiteUsername(),
-                    joinRequestData.userName(), target.gameName(), target.game(), "In-Progress");
+                    joinRequestData.userName(), target.gameName(), target.game());
             gamesMap.replace(joinRequestData.gameID(), updatedGame);
             listGamesMap.remove(new GameData(target.gameID(), target.whiteUsername(),
-                    target.blackUsername(), target.gameName(), null, "In-Progress"));
+                    target.blackUsername(), target.gameName(), null));
             listGamesMap.add(new GameData(target.gameID(), target.whiteUsername(),
-                    joinRequestData.userName(), target.gameName(), null, "In-Progress"));
+                    joinRequestData.userName(), target.gameName(), null));
 
         } else {
 
@@ -66,12 +66,12 @@ public class GameDacLoc implements GameDAC {
                 throw new DataConflictException("slot already taken");
             }
             GameData updatedGame = new GameData(target.gameID(), joinRequestData.userName(),
-                    target.blackUsername(), target.gameName(), target.game(), "In-Progress");
+                    target.blackUsername(), target.gameName(), target.game());
             gamesMap.replace(joinRequestData.gameID(), updatedGame);
             listGamesMap.remove(new GameData(target.gameID(), target.whiteUsername(),
-                    target.blackUsername(), target.gameName(), null, "In-Progress"));
+                    target.blackUsername(), target.gameName(), null));
             listGamesMap.add(new GameData(target.gameID(), joinRequestData.userName(),
-                    target.blackUsername(), target.gameName(), null, "In-Progress"));
+                    target.blackUsername(), target.gameName(), null));
         }
     }
 
