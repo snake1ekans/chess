@@ -39,6 +39,7 @@ public class GameSqlTests {
     @AfterEach
     public void clearDatabase(){
         gameDac.deleteAll();
+        gameDac = new GameDacSql();
     }
 
     @Test
@@ -178,6 +179,7 @@ public class GameSqlTests {
                     blackUsername VARCHAR(255),
                     gameName VARCHAR(255),
                     game TEXT,
+                    status VARCHAR(255),
                     PRIMARY KEY (id));
                 """);
         } catch (SQLException e) {

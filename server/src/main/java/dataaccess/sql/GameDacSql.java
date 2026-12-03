@@ -57,7 +57,7 @@ public class GameDacSql implements GameDAC {
         var serializer = new Gson();
         var gameJSON = serializer.toJson(new ChessGame());
         try (Connection conn = getConnection()){
-            String s = "INSERT INTO games (id, gameName, game, status) VALUES (?, ?, ?,?);";
+            String s = "INSERT INTO games (id, gameName, game, status) VALUES (?, ?, ?, ?);";
             var stat = conn.prepareStatement(s);
             stat.setInt(1, gameID);
             stat.setString(2, gameName);
