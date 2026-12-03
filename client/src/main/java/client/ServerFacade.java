@@ -200,7 +200,6 @@ public class ServerFacade {
     //----- Websocket -----
     public boolean observe(String[] args) throws Exception {
         gameplayManager = new GameplayManager(port, Integer.parseInt(args[1]), authData, renderer, "WHITE");
-        //todo: figure out a more elegant way to do this
         return true;
     }
     public boolean join(String[] args) throws Exception {
@@ -235,7 +234,14 @@ public class ServerFacade {
         gameplayManager.redraw();
     }
     public boolean leave() {
-        return true; // todo: temp
+        try{
+            Boolean state = gameplayManager.leave();
+            System.out.println("Left Game. Type 'List' for available games or Quit");
+            return state;
+        } catch (Exception e) {
+            System.out.println("error");
+        }
+        return false;
     }
 
     public void move(String [] args) {

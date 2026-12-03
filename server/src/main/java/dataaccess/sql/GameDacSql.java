@@ -131,7 +131,27 @@ public class GameDacSql implements GameDAC {
             throw new DatabaseException("delete database failure");
         }
     }
-
+    public void leaveGame(JoinRequestData joinRequestData) throws DataAccessException {
+        try (Connection conn = getConnection()) {
+            String s = "SELECT * FROM games WHERE id = (?);";
+            var stat = conn.prepareStatement(s);
+            stat.setInt(1, joinRequestData.gameID());
+            var res = stat.executeQuery();
+            if (!res.next()) {
+                throw new DataAccessException("Game Id Not Found");
+            } else {
+                if (Objects.equals(joinRequestData.playerColor(), "WHITE")) {
+                    stat.execute("UPDATE games SET whiteUsername = " + null +
+                            " WHERE id = " + joinRequestData.gameID() + ";");
+                } else {
+                    stat.execute("UPDATE games SET blackUsername = '" + null +
+                            "' WHERE id = " + joinRequestData.gameID() + ";");
+                }
+            }
+        } catch (SQLException e) {
+            throw new DatabaseException("delete database failure");
+        }
+    }
     public void updateGame(ChessGame game, Integer gameID) {
         try (Connection conn = getConnection()){
             Statement stat = conn.createStatement();

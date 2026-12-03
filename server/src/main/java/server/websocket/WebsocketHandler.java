@@ -9,6 +9,7 @@ import dataaccess.sql.GameDacSql;
 import io.javalin.websocket.*;
 import model.AuthData;
 import model.GameData;
+import model.JoinRequestData;
 import org.jetbrains.annotations.NotNull;
 import websocket.commands.MakeMoveCommand;
 import websocket.messages.ErrorMessage;
@@ -72,8 +73,13 @@ public class WebsocketHandler implements WsConnectHandler, WsCloseHandler, WsMes
         //notify all other connections
     }
     private void leaveHandler(MakeMoveCommand requestBody) {
-//        AuthData userName = authDac.getUsername(token); //get the authtoken
-//        GameData game = gameDac.joinGame(new JoinRequestData(requestBody.getGameID(), playerColor, userName));
+        String color = requestBody.getTeamColor()== ChessGame.TeamColor.WHITE ? "WHITE" : "BLACK";
+        JoinRequestData request = new JoinRequestData(requestBody.getGameID(), color, null);
+        try {
+            gameDac.leaveGame(request);
+        } catch (Exception e) {
+            System.out.print("Server error");
+        }
     }
     private void resignHandler(MakeMoveCommand requestBody) {
     }
