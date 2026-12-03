@@ -66,19 +66,22 @@ public class GameplayManager extends Endpoint {
 
     //----- Message Handlers -----
     private void notifHandler(NotificationMessage msg) {
-        System.out.println(msg.messageText);
+        System.out.println(msg.message);
     }
 
     private void errorHandler(ErrorMessage errorMessage) {
         if (errorMessage.errType== ErrorMessage.ERR_TYPE.USER_BAD_DATA){
             // move out of turn
             if (activeGame.game().getTeamTurn() != boardColor){
-                String userString = errorMessage.errorText +
+                String userString = errorMessage.errorMessage +
                         " Please wait until your opponent has moved and try again.";
                 System.out.println(userString);
 //            } else if () {
-//
             }
+        } else if (errorMessage.errType == ErrorMessage.ERR_TYPE.USER_BAD_ID) {
+            String text = errorMessage.errorMessage +
+                    " Please verify the ID and try again.";
+            System.out.println(text);
         }
     }
 
@@ -99,18 +102,21 @@ public class GameplayManager extends Endpoint {
         this.session.getBasicRemote().sendText(new Gson().toJson(leaveMessage));
         return true;
     }
-
     public void move(ChessMove move) throws IOException {
         var moveMessage = new MakeMoveCommand(
                 UserGameCommand.CommandType.MAKE_MOVE, auth.authToken(), gameID, boardColor, move, auth.username());
         this.session.getBasicRemote().sendText(new Gson().toJson(moveMessage));
 
     }
-
     public void redraw() {
         renderer.renderBoard(activeGame.game(), null, boardColor);
     }
     public void highlight(String piece){
         renderer.renderBoard(activeGame.game(), piece, boardColor);
+    }
+    public void resign() throws IOException {
+        var resignMessage = new UserGameCommand(
+                UserGameCommand.CommandType.RESIGN, auth.authToken(), gameID, boardColor, auth.username());
+        this.session.getBasicRemote().sendText(new Gson().toJson(resignMessage));
     }
 }

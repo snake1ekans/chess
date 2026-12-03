@@ -13,8 +13,8 @@ import static org.junit.jupiter.api.Assertions.*;
 public class GameServiceTests {
 
     private static GameService gameService = new GameService();
-    private final GameData testGame1 = new GameData(1, null, null, "game1", null);
-    private final GameData testGame2 = new GameData(2, null, null, "game2", null);
+    private final GameData testGame1 = new GameData(1, null, null, "game1", null, GameData.Status.ACTIVE);
+    private final GameData testGame2 = new GameData(2, null, null, "game2", null, GameData.Status.ACTIVE);
 
     @AfterEach
     public void clearDB(){
@@ -29,8 +29,8 @@ public class GameServiceTests {
         Integer gameID2 = gameService.createGame(testGame2);
         GameData addedGame1 = gameService.getGame(gameID1);
         GameData addedGame2 = gameService.getGame(gameID2);
-        GameData game1 = new GameData(gameID1, null, null, "game1", addedGame1.game());
-        GameData game2 = new GameData(gameID2, null, null, "game2", addedGame2.game());
+        GameData game1 = new GameData(gameID1, null, null, "game1", addedGame1.game(), GameData.Status.ACTIVE);
+        GameData game2 = new GameData(gameID2, null, null, "game2", addedGame2.game(), GameData.Status.ACTIVE);
         assertEquals(addedGame1, game1);
         assertEquals(addedGame2, game2);
     }
@@ -38,7 +38,7 @@ public class GameServiceTests {
     @Test
     @DisplayName("CreateGameNoName")
     public void createGameNoName() throws  DataConflictException {
-        GameData newGame = new GameData(1, null, null, null, null);
+        GameData newGame = new GameData(1, null, null, null, null, null);
         assertThrows(IncompleteRequestException.class, ()-> gameService.createGame(newGame));
     }
 

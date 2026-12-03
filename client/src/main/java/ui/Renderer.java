@@ -91,7 +91,9 @@ public class Renderer {
             System.out.print(EscapeSequences.RESET_TEXT_ITALIC + EscapeSequences.SET_BG_COLOR_WHITE +
                     EscapeSequences.SET_TEXT_COLOR_BLACK + " | ");
             //Vacancy status
-            if (open) {
+            if (game.status() != GameData.Status.ACTIVE){
+                System.out.print(EscapeSequences.SET_TEXT_COLOR_BLUE + EscapeSequences.SET_TEXT_ITALIC + "VIEW");
+            } else if (open) {
                 System.out.print(EscapeSequences.SET_TEXT_COLOR_GREEN + EscapeSequences.SET_TEXT_ITALIC + "OPEN");
             } else {
                 System.out.print(EscapeSequences.SET_TEXT_COLOR_RED + EscapeSequences.SET_TEXT_ITALIC + "FULL ");

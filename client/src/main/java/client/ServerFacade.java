@@ -12,7 +12,9 @@ import model.UserData;
 import model.JoinRequestData;
 import ui.Renderer;
 
+import java.io.BufferedReader;
 import java.io.IOException;
+import java.io.InputStreamReader;
 import java.lang.reflect.Type;
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -21,6 +23,7 @@ import java.net.http.HttpResponse;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.regex.Pattern;
 
 import static java.lang.Thread.sleep;
@@ -265,9 +268,13 @@ public class ServerFacade {
 
 
 
-    public void resign() {
-        System.out.println("Are you sure you would like to resign? [Yes | No]");
-
+    public void resign() throws IOException {
+        System.out.println("Are you sure you would like to resign? [y | n]");
+        BufferedReader reader = new BufferedReader(new InputStreamReader(System.in));
+        String input = reader.readLine();
+        if (Objects.equals(input, "y")){
+            gameplayManager.resign();
+        }
 
     }
     public void highlight(String[] input) {

@@ -76,9 +76,9 @@ public class GameSqlTests {
         Integer id2 = gameDac.createGame(game2);
         Integer id3 = gameDac.createGame(game3);
 
-        checkList.add(new GameData(id1, null, null, game1, null));
-        checkList.add(new GameData(id2, null, null, game2, null));
-        checkList.add(new GameData(id3, null, null, game3, null));
+        checkList.add(new GameData(id1, null, null, game1, null, GameData.Status.ACTIVE));
+        checkList.add(new GameData(id2, null, null, game2, null, GameData.Status.ACTIVE));
+        checkList.add(new GameData(id3, null, null, game3, null, GameData.Status.ACTIVE));
 
         List<GameData> idList = gameDac.listGames();
         assertTrue(checkList.containsAll(idList));
@@ -96,7 +96,7 @@ public class GameSqlTests {
     public void getGame() {
         assertNull(gameDac.getGame(1));
         Integer id = gameDac.createGame(game1);
-        GameData comparisonGame = new GameData(id, null, null, game1, new ChessGame());
+        GameData comparisonGame = new GameData(id, null, null, game1, new ChessGame(), GameData.Status.ACTIVE);
         assertEquals(comparisonGame, gameDac.getGame(id));
         assertNull(gameDac.getGame(100000));
     }
@@ -114,9 +114,9 @@ public class GameSqlTests {
         gameDac.joinGame(new JoinRequestData(id1, "WHITE", "user5"));
         gameDac.joinGame(new JoinRequestData(id2, "WHITE", "user4"));
 
-        assertEquals(gameDac.getGame(id1), new GameData(id1, "user5", "user1", game1, new ChessGame()));
-        assertEquals(gameDac.getGame(id2), new GameData(id2, "user4", "user2", game2, new ChessGame()));
-        assertEquals(gameDac.getGame(id3), new GameData(id3, null, "user3", game3, new ChessGame()));
+        assertEquals(gameDac.getGame(id1), new GameData(id1, "user5", "user1", game1, new ChessGame(), GameData.Status.ACTIVE));
+        assertEquals(gameDac.getGame(id2), new GameData(id2, "user4", "user2", game2, new ChessGame(), GameData.Status.ACTIVE));
+        assertEquals(gameDac.getGame(id3), new GameData(id3, null, "user3", game3, new ChessGame(), GameData.Status.ACTIVE));
     }
 
     @Test
@@ -131,8 +131,8 @@ public class GameSqlTests {
                 gameDac.joinGame(new JoinRequestData(10000, "BLACK", "user3")));
         assertThrows(DataAccessException.class, () ->
                 gameDac.joinGame(new JoinRequestData(null, "BLACK", "user3")));
-        assertEquals(gameDac.getGame(id1), new GameData(id1, null, "user1", game1, new ChessGame()));
-        assertEquals(gameDac.getGame(id2), new GameData(id2, null, "user2", game2, new ChessGame()));
+        assertEquals(gameDac.getGame(id1), new GameData(id1, null, "user1", game1, new ChessGame(), GameData.Status.ACTIVE));
+        assertEquals(gameDac.getGame(id2), new GameData(id2, null, "user2", game2, new ChessGame(), GameData.Status.ACTIVE));
     }
 
     @Test
