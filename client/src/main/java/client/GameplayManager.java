@@ -50,6 +50,7 @@ public class GameplayManager extends Endpoint {
                         break;
                     case NOTIFICATION:
                         var notification = deserializer.fromJson(msg, NotificationMessage.class);
+                        notifHandler(notification);
                     case ERROR:
                         var err = deserializer.fromJson(msg, ErrorMessage.class);
                         errorHandler(err);
@@ -64,8 +65,8 @@ public class GameplayManager extends Endpoint {
 
 
     //----- Message Handlers -----
-    private void notifHandler() {
-
+    private void notifHandler(NotificationMessage msg) {
+        System.out.println(msg.messageText);
     }
 
     private void errorHandler(ErrorMessage errorMessage) {
@@ -88,19 +89,20 @@ public class GameplayManager extends Endpoint {
     // ------- Helpers from ServerFacade ---------
     private void connect(Integer gameID) throws IOException {
         var connectMessage = new UserGameCommand(
-                UserGameCommand.CommandType.CONNECT, auth.authToken(), gameID, boardColor);
+                UserGameCommand.CommandType.CONNECT, auth.authToken(), gameID, boardColor, auth.username()
+        );
         this.session.getBasicRemote().sendText(new Gson().toJson(connectMessage));
     }
     public boolean leave() throws IOException {
         var leaveMessage = new UserGameCommand(
-                UserGameCommand.CommandType.LEAVE, auth.authToken(), gameID, boardColor);
+                UserGameCommand.CommandType.LEAVE, auth.authToken(), gameID, boardColor, auth.username());
         this.session.getBasicRemote().sendText(new Gson().toJson(leaveMessage));
         return true;
     }
 
     public void move(ChessMove move) throws IOException {
         var moveMessage = new MakeMoveCommand(
-                UserGameCommand.CommandType.MAKE_MOVE, auth.authToken(), gameID, boardColor, move);
+                UserGameCommand.CommandType.MAKE_MOVE, auth.authToken(), gameID, boardColor, move, auth.username());
         this.session.getBasicRemote().sendText(new Gson().toJson(moveMessage));
 
     }

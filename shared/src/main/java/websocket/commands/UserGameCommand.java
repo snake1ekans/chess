@@ -20,11 +20,14 @@ public class UserGameCommand {
 
     private final ChessGame.TeamColor teamColor;
 
-    public UserGameCommand(CommandType commandType, String authToken, Integer gameID, ChessGame.TeamColor teamColor) {
+    private final String username;
+
+    public UserGameCommand(CommandType commandType, String authToken, Integer gameID, ChessGame.TeamColor teamColor, String username) {
         this.commandType = commandType;
         this.authToken = authToken;
         this.gameID = gameID;
         this.teamColor = teamColor;
+        this.username = username;
     }
 
     public enum CommandType {
@@ -48,6 +51,10 @@ public class UserGameCommand {
 
     public ChessGame.TeamColor getTeamColor(){
         return teamColor;
+    }
+
+    public String getUsername() {
+        return username;
     }
 
     @Override
