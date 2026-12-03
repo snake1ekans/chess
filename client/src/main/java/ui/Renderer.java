@@ -39,8 +39,6 @@ public class Renderer {
         if (state == ClientMain.States.NO_LOGIN) {
             System.out.println("\t- register [username] [password] [email] - registers a new user");
             System.out.println("\t- login [username] [password] - logs in an existing user");
-
-            // for a logged-in user
         } else if (state == ClientMain.States.LOGGED_IN) {
             System.out.println("\t- logout - logs you out");
             System.out.println("\t- create game [Game Name] - creates a new game");
@@ -53,6 +51,10 @@ public class Renderer {
             System.out.println("\t- move [piece, new position] - moves the selected piece to the given square\n\t\t" +
                     "-example: move d3d7");
             System.out.println("\t- resign - forfeits the game");
+            System.out.println("\t- highlight [piece] - highlights the possible moves for the selected piece");
+        } else if (state == ClientMain.States.OBSERVE){
+            System.out.println("\t- redraw - redraws the active chess board");
+            System.out.println("\t- leave - leaves the game without resigning");
             System.out.println("\t- highlight [piece] - highlights the possible moves for the selected piece");
         }
 
@@ -170,11 +172,11 @@ public class Renderer {
         System.out.print("\033[H\033[2J");
         System.out.flush();
 
-        System.out.print(EMPTY_BLACK + "   a    b    c    d    e    f    g    h  "
+        System.out.print(EMPTY_BLACK + "   h    g    f    e    d    c    b    a  "
                 + EMPTY_BLACK + EscapeSequences.RESET_BG_COLOR + "\n");
         for (int i = 1; i < 9; i++) { // iterate column-wise
             String rowString = OPEN_BLACK + "  " + i + "  ";
-            for (int j = 1; j < 9; j++) {// iterate row-wise
+            for (int j = 8; j>0; j--) {// iterate row-wise
                 ChessPosition renderPosition = new ChessPosition (i,j);
                 ChessMove move = new ChessMove(piecePosition, renderPosition, null);
                 if (piecePosition!= null &&
@@ -191,7 +193,7 @@ public class Renderer {
             rowString = rowString.concat(EscapeSequences.RESET_BG_COLOR + "\n");
             System.out.print(rowString);
         }
-        System.out.print(EMPTY_BLACK + "   a    b    c    d    e    f    g    h  "
+        System.out.print(EMPTY_BLACK + "   h    g    f    e    d    c    b    a  "
                 + EMPTY_BLACK + EscapeSequences.RESET_BG_COLOR + "\n");
     }
 
@@ -199,7 +201,7 @@ public class Renderer {
     private String renderSquare(ChessBoard board, ChessPosition position, squareTypes type) {
         String rowString = "";
         ChessPiece piece = board.getPiece(position);
-        ChessGame.TeamColor pieceColor = null;
+        ChessGame.TeamColor pieceColor;
         boolean blackSquareCheck = ((10+position.getRow()-position.getColumn())%2 == 0);
     // Render an empty square
         if (piece == null) {
