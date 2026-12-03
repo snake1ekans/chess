@@ -76,7 +76,10 @@ public class GameplayManager extends Endpoint {
                 String userString = errorMessage.errorMessage +
                         " Please wait until your opponent has moved and try again.";
                 System.out.println(userString);
-//            } else if () {
+            } else {
+                String userString = errorMessage.errorMessage +
+                        " Please make another move.";
+                System.out.println(userString);
             }
         } else if (errorMessage.errType == ErrorMessage.ERR_TYPE.USER_BAD_ID) {
             String text = errorMessage.errorMessage +
