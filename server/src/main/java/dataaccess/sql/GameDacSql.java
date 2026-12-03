@@ -16,7 +16,7 @@ import static dataaccess.DatabaseManager.getConnection;
 
 public class GameDacSql implements GameDAC {
 
-    private Integer highestGame = 0;
+    private Integer highestGame = 1;
 
     public GameDacSql() throws DatabaseException {
         DatabaseManager.createDatabase();
