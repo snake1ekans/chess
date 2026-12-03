@@ -99,7 +99,7 @@ public class GameDacSql implements GameDAC {
 
             return new GameData(res.getInt("id"), res.getString("whiteUsername"),
                     res.getString("blackUsername"), res.getString("gameName"),
-                    gameDecrypted, GameData.Status.ACTIVE);
+                    gameDecrypted, statusParser(res.getString("status")));
         } catch(SQLException e){
             throw new DatabaseException("delete database failure");
         }
@@ -159,7 +159,7 @@ public class GameDacSql implements GameDAC {
             var encryptedGame = serializer.toJson(gameMeta.game(), ChessGame.class);
             stat.execute("UPDATE games SET game = '" + encryptedGame +
                     "', status = '" + gameMeta.status() +"' WHERE id = " + gameMeta.gameID() + ";");
-        } catch(SQLException e){
+        } catch (SQLException e){
             throw new DatabaseException("delete database failure");
         }
     }

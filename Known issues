@@ -1,9 +1,2 @@
-1. Attempting to join a game in a filled slot shows no user-facing error or "try again"
-2. black render needs to have white to the right
-3. positioning for black move interp needs to flip
-4. move should notify other players.
 5. moving into check should throw error and not update move
-6. game state should stop players from moving
-7. resign should update status to victory
-8. update observer help
-9. observer redraw should work
+

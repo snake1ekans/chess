@@ -226,6 +226,8 @@ public class ServerFacade {
             System.out.println("Missing Information. Please reenter information and try again.");
         } else if (response.statusCode() == 401) {
             System.out.println("Missing Authorization. Please log out, log back in, and try again.");
+        } else if (response.statusCode() == 403) {
+            System.out.println("Slot already full. Please try a different game.");
         } else if (response.statusCode() == 200) {
             gameplayManager = new GameplayManager(port, Integer.parseInt(args[1]),
                     authData, renderer, requestData.playerColor());
