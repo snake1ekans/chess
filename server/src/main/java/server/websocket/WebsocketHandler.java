@@ -91,7 +91,9 @@ public class WebsocketHandler implements WsConnectHandler, WsCloseHandler, WsMes
 
         try {
             game.makeMove(requestedMove);
-            gameDac.updateGame(game, metaData.gameID());
+            GameData updatedGame = new GameData(metaData.gameID(), metaData.whiteUsername(),
+                    metaData.blackUsername(), metaData.gameName(), game, metaData.status());
+            gameDac.updateGame(updatedGame);
             LoadGameMessage board = new LoadGameMessage(ServerMessage.ServerMessageType.LOAD_GAME, metaData);
             String message = new Gson().toJson(board);
             connection.send(message);

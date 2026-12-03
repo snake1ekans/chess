@@ -62,16 +62,19 @@ public class Renderer {
     public void list(ArrayList<GameData> games) {
         //todo: potential for status
         System.out.print(EscapeSequences.SET_BG_COLOR_WHITE + EscapeSequences.SET_TEXT_COLOR_BLACK + EscapeSequences.SET_TEXT_BOLD);
-        System.out.print("|  ID  |  NAME  |  WHITE  |  BLACK  |  STATUS  |" +
+        System.out.print("|  ID  |  NAME  |  WHITE  |  BLACK  | OPEN | STATUS |  " +
                 EscapeSequences.RESET_BG_COLOR + EscapeSequences.RESET_TEXT_COLOR + "\n");
         System.out.print(EscapeSequences.RESET_TEXT_BOLD_FAINT);
 
         for (GameData game : games) {
+            //test if game is open
             String whiteRender = game.whiteUsername() == null ? EscapeSequences.SET_TEXT_COLOR_GREEN + "OPEN"
                     : EscapeSequences.SET_TEXT_COLOR_RED + game.whiteUsername();
             String blackRender = game.blackUsername() == null ? EscapeSequences.SET_TEXT_COLOR_GREEN + "OPEN" + " "
                     : EscapeSequences.SET_TEXT_COLOR_RED + game.blackUsername() + " ";
             boolean open = game.whiteUsername() == null || game.blackUsername() == null;
+            boolean playable = game.status() == GameData.Status.ACTIVE;
+
             System.out.print(EscapeSequences.SET_BG_COLOR_WHITE + EscapeSequences.SET_TEXT_COLOR_BLACK + "| ");
             System.out.print(EscapeSequences.SET_TEXT_COLOR_BLUE + game.gameID());
             System.out.print(EscapeSequences.SET_TEXT_COLOR_BLACK + " | ");
@@ -91,7 +94,14 @@ public class Renderer {
             if (open) {
                 System.out.print(EscapeSequences.SET_TEXT_COLOR_GREEN + EscapeSequences.SET_TEXT_ITALIC + "OPEN");
             } else {
-                System.out.print(EscapeSequences.SET_TEXT_COLOR_RED + EscapeSequences.SET_TEXT_ITALIC + "FULL");
+                System.out.print(EscapeSequences.SET_TEXT_COLOR_RED + EscapeSequences.SET_TEXT_ITALIC + "FULL ");
+            }
+            System.out.print(EscapeSequences.RESET_TEXT_ITALIC + EscapeSequences.SET_TEXT_COLOR_BLACK + " | ");
+            //Progress status
+            if (playable) {
+                System.out.print(EscapeSequences.SET_TEXT_COLOR_GREEN + EscapeSequences.SET_TEXT_ITALIC + game.status());
+            } else {
+                System.out.print(EscapeSequences.SET_TEXT_COLOR_RED + EscapeSequences.SET_TEXT_ITALIC + game.status());
             }
             System.out.print(EscapeSequences.RESET_TEXT_ITALIC + EscapeSequences.SET_TEXT_COLOR_BLACK + " | "
                     + EscapeSequences.RESET_BG_COLOR + "\n" + EscapeSequences.RESET_TEXT_COLOR);

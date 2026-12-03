@@ -74,7 +74,7 @@ public class GameplayManager extends Endpoint {
             if (activeGame.game().getTeamTurn() != boardColor){
                 String userString = errorMessage.errorText +
                         " Please wait until your opponent has moved and try again.";
-                System.out.print(userString);
+                System.out.println(userString);
 //            } else if () {
 //
             }
@@ -107,5 +107,8 @@ public class GameplayManager extends Endpoint {
 
     public void redraw() {
         renderer.renderBoard(activeGame.game(), null, boardColor);
+    }
+    public void highlight(String piece){
+        renderer.renderBoard(activeGame.game(), piece, boardColor);
     }
 }

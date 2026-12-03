@@ -100,7 +100,7 @@ public class ClientMain {
                         facade.resign();
                         break;
                     case ("highlight"):
-                        facade.highlight();
+                        facade.highlight(input);
                         break;
                     default:
                         ServerFacade.renderer.invalidCommand();
@@ -118,7 +118,7 @@ public class ClientMain {
                         }
                         break;
                     case ("highlight"):
-                        facade.highlight();
+                        facade.highlight(input);
                         break;
                     default:
                         ServerFacade.renderer.invalidCommand();

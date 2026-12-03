@@ -11,19 +11,11 @@ public class ChessGame {
         WHITE,
         BLACK
     }
-    public enum Status {
-        ACTIVE,
-        VIC_W,
-        VIC_B,
-        STALE
-    }
-    public Status status;
 
     public ChessGame() {
         setBoard(new ChessBoard());
         board.resetBoard();
         setTeamTurn(TeamColor.WHITE);
-        status = Status.ACTIVE;
     }
 
     private TeamColor currTurn;
@@ -84,21 +76,12 @@ public class ChessGame {
 
     public boolean isInCheckmate(TeamColor teamColor) {
         Collection<ChessMove> valids = new ArrayList<>(getAllValids(teamColor));
-        boolean state = getTeamTurn() == teamColor && valids.isEmpty() && isInCheck(teamColor);
-        if (state){
-            status = currTurn == TeamColor.WHITE ? Status.VIC_W : Status.VIC_B;
-            //todo: fix this if the victory statuses aren't working
-        }
-        return state;
+        return getTeamTurn() == teamColor && valids.isEmpty() && isInCheck(teamColor);
     }
 
     public boolean isInStalemate(TeamColor teamColor) {
         Collection<ChessMove> valids = new ArrayList<>(getAllValids(teamColor));
-        boolean state = getTeamTurn() == teamColor && valids.isEmpty() && !isInCheck(teamColor);
-        if (state) {
-            status = Status.STALE;
-        }
-        return state;
+        return getTeamTurn() == teamColor && valids.isEmpty() && !isInCheck(teamColor);
     }
 
 

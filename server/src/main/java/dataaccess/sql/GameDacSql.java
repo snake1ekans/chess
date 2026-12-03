@@ -19,9 +19,9 @@ public class GameDacSql implements GameDAC {
 
     private static final int MAX_GAMES = 9999;
     ArrayList<Integer> usedIds = new ArrayList<>();
-    Map<ChessGame.Status, String> STATUS_KEY = Map.of(
-            ChessGame.Status.ACTIVE, "Active", ChessGame.Status.STALE, "Stalemate",
-            ChessGame.Status.VIC_B, "Black Win", ChessGame.Status.VIC_W, "White Win");
+    Map<GameData.Status, String> STATUS_KEY = Map.of(
+            GameData.Status.ACTIVE, "Active", GameData.Status.STALE, "Stalemate",
+            GameData.Status.VIC_B, "Black Win", GameData.Status.VIC_W, "White Win");
 
 
     public GameDacSql() throws DatabaseException {
@@ -79,8 +79,8 @@ public class GameDacSql implements GameDAC {
             }
             do {
                 returnlist.add(new GameData(query.getInt("id"), query.getString("whiteUsername"),
-                        query.getString("blackUsername"), query.getString("gameName"),
-                        null));
+                        query.getString("blackUsername"), query.getString("gameName"), null,
+                        statusParser(query.getString("status"))));
             } while (query.next());
             return returnlist;
         } catch (SQLException e) {
@@ -99,7 +99,7 @@ public class GameDacSql implements GameDAC {
 
             return new GameData(res.getInt("id"), res.getString("whiteUsername"),
                     res.getString("blackUsername"), res.getString("gameName"),
-                    gameDecrypted);
+                    gameDecrypted, GameData.Status.ACTIVE);
         } catch(SQLException e){
             throw new DatabaseException("delete database failure");
         }
@@ -144,22 +144,21 @@ public class GameDacSql implements GameDAC {
                     stat.execute("UPDATE games SET whiteUsername = " + null +
                             " WHERE id = " + joinRequestData.gameID() + ";");
                 } else {
-                    stat.execute("UPDATE games SET blackUsername = '" + null +
-                            "' WHERE id = " + joinRequestData.gameID() + ";");
+                    stat.execute("UPDATE games SET blackUsername = " + null +
+                            " WHERE id = " + joinRequestData.gameID() + ";");
                 }
             }
         } catch (SQLException e) {
             throw new DatabaseException("delete database failure");
         }
     }
-    public void updateGame(ChessGame game, Integer gameID) {
+    public void updateGame(GameData gameMeta) {
         try (Connection conn = getConnection()){
             Statement stat = conn.createStatement();
             var serializer = new Gson();
-            var encryptedGame = serializer.toJson(game, ChessGame.class);
-
+            var encryptedGame = serializer.toJson(gameMeta.game(), ChessGame.class);
             stat.execute("UPDATE games SET game = '" + encryptedGame +
-                    "', status = '" + game.status +"' WHERE id = " + gameID + ";");
+                    "', status = '" + gameMeta.status() +"' WHERE id = " + gameMeta.gameID() + ";");
         } catch(SQLException e){
             throw new DatabaseException("delete database failure");
         }
@@ -171,5 +170,20 @@ public class GameDacSql implements GameDAC {
         } catch(SQLException e){
             throw new DatabaseException("delete database failure");
         }
+    }
+
+    // -------- helpers --------
+    public GameData.Status statusParser(String str){
+        switch (str){
+            case ("ACTIVE"):
+                return GameData.Status.ACTIVE;
+            case ("VIC_B"):
+                return GameData.Status.VIC_B;
+            case ("VIC_W"):
+                return GameData.Status.VIC_W;
+            case ("STALE"):
+                return GameData.Status.STALE;
+        }
+        return GameData.Status.ACTIVE;
     }
 }

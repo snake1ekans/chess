@@ -142,7 +142,7 @@ public class ServerFacade {
             return false;
         }
         System.out.println("Creating Game.");
-        GameData game = new GameData(null, null, null, args[1], null);
+        GameData game = new GameData(null, null, null, args[1], null, null);
         var jsonBody = new Gson().toJson(game);
         String urlstring = "http://localhost:" + port + "/game";
         HttpRequest request = HttpRequest.newBuilder()
@@ -270,8 +270,8 @@ public class ServerFacade {
 
 
     }
-    public void highlight() {
-
+    public void highlight(String[] input) {
+        gameplayManager.highlight(input[1]);
     }
     public boolean quit() {
         return true;
