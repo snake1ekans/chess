@@ -117,6 +117,9 @@ public class ClientMain {
                             userState = States.LOGGED_IN;
                         }
                         break;
+                    case ("redraw"):
+                        facade.redraw();
+                        break;
                     case ("highlight"):
                         facade.highlight(input);
                         break;
@@ -166,9 +169,19 @@ public class ClientMain {
             if (entry.getKey().apply(splitInput[0])){
                 String[] inputConversion = new String[splitInput.length];
                 inputConversion[0] = entry.getValue();
-                if (Objects.equals(entry.getValue(), "move") || Objects.equals(entry.getValue(), "highlight")) {
+                if (Objects.equals(entry.getValue(), "move") ||
+                        Objects.equals(entry.getValue(), "highlight") &&
+                        inputConversion.length > 1) {
                     inputConversion[1] = splitInput[1];
+                } else {
+                    return new String[]{"bad"};
                 }
+                if (Objects.equals(entry.getValue(), "move")) {
+                    if (entry.getValue().length() > 2) {
+                        inputConversion[2] = splitInput[2];
+                    }
+                }
+
                 return inputConversion;
             }
         }

@@ -15,7 +15,7 @@ public class Renderer {
     static final String OPEN_BLACK = EscapeSequences.SET_BG_COLOR_BLACK + " ";
     static final String OPEN_VALID = EscapeSequences.SET_BG_COLOR_DARK_GREEN + " ";
     static final String OPEN_SELECT = EscapeSequences.SET_BG_COLOR_BLUE + " ";
-    private enum squareTypes{
+    private enum SquareTypes {
         NORMAL,
         SELECTED,
         VALID
@@ -143,11 +143,11 @@ public class Renderer {
                 if (piecePosition!= null &&
                         piecePosition.getColumn() == renderPosition.getColumn() &&
                         piecePosition.getRow() == renderPosition.getRow()){
-                    rowString = rowString.concat(renderSquare(board, renderPosition, squareTypes.SELECTED));
+                    rowString = rowString.concat(renderSquare(board, renderPosition, SquareTypes.SELECTED));
                 } else if (validMovesVector != null && validMovesVector.contains(move)){
-                    rowString = rowString.concat(renderSquare(board, renderPosition, squareTypes.VALID));
+                    rowString = rowString.concat(renderSquare(board, renderPosition, SquareTypes.VALID));
                 } else {
-                    rowString = rowString.concat(renderSquare(board, renderPosition, squareTypes.NORMAL));
+                    rowString = rowString.concat(renderSquare(board, renderPosition, SquareTypes.NORMAL));
                 }
             }
             rowString = rowString.concat(OPEN_BLACK + " " + i + "  ");
@@ -182,11 +182,11 @@ public class Renderer {
                 if (piecePosition!= null &&
                         piecePosition.getColumn() == renderPosition.getColumn() &&
                         piecePosition.getRow() == renderPosition.getRow()){
-                    rowString = rowString.concat(renderSquare(board, renderPosition, squareTypes.SELECTED));
+                    rowString = rowString.concat(renderSquare(board, renderPosition, SquareTypes.SELECTED));
                 } else if (validMovesVector != null && validMovesVector.contains(move)){
-                    rowString = rowString.concat(renderSquare(board, renderPosition, squareTypes.VALID));
+                    rowString = rowString.concat(renderSquare(board, renderPosition, SquareTypes.VALID));
                 } else {
-                    rowString = rowString.concat(renderSquare(board, renderPosition, squareTypes.NORMAL));
+                    rowString = rowString.concat(renderSquare(board, renderPosition, SquareTypes.NORMAL));
                 }
             }
             rowString = rowString.concat(OPEN_BLACK + " " + i + "  ");
@@ -198,7 +198,7 @@ public class Renderer {
     }
 
     // ----------- Helpers ----------
-    private String renderSquare(ChessBoard board, ChessPosition position, squareTypes type) {
+    private String renderSquare(ChessBoard board, ChessPosition position, SquareTypes type) {
         String rowString = "";
         ChessPiece piece = board.getPiece(position);
         ChessGame.TeamColor pieceColor;

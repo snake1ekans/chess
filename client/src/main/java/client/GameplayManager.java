@@ -70,7 +70,7 @@ public class GameplayManager extends Endpoint {
     }
 
     private void errorHandler(ErrorMessage errorMessage) {
-        if (errorMessage.errType== ErrorMessage.ERR_TYPE.USER_BAD_DATA){
+        if (errorMessage.errType== ErrorMessage.ErrType.USER_BAD_DATA){
             // move out of turn
             if (activeGame.game().getTeamTurn() != boardColor){
                 String userString = errorMessage.errorMessage +
@@ -81,7 +81,7 @@ public class GameplayManager extends Endpoint {
                         " Please make another move.";
                 System.out.println(userString);
             }
-        } else if (errorMessage.errType == ErrorMessage.ERR_TYPE.USER_BAD_ID) {
+        } else if (errorMessage.errType == ErrorMessage.ErrType.USER_BAD_ID) {
             String text = errorMessage.errorMessage +
                     " Please verify the ID and try again.";
             System.out.println(text);

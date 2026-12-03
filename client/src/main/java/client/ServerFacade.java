@@ -255,16 +255,17 @@ public class ServerFacade {
                 "a", 1, "b", 2, "c", 3, "d", 4, "e", 5, "f",6, "g", 7, "h", 8);
         Map<String, Integer> numbers = Map.of(
                 "1", 1, "2", 2, "3", 3, "4", 4, "5", 5, "6",6, "7", 7, "8", 8);
-        ChessPosition origin = new ChessPosition(
-                numbers.get(Character.toString(position[1])), letters.get(Character.toString(position[0])));
-        ChessPosition destination = new ChessPosition(
-                numbers.get(Character.toString(position[3])), letters.get(Character.toString(position[2])));
-        ChessPiece.PieceType promotion = (args.length>2) ?  parsePromotion(args[2]):null;
-        ChessMove parsedMove = new ChessMove(origin, destination, promotion);
+        ChessMove parsedMove = null;
         try {
+            ChessPosition origin = new ChessPosition(
+                    numbers.get(Character.toString(position[1])), letters.get(Character.toString(position[0])));
+            ChessPosition destination = new ChessPosition(
+                    numbers.get(Character.toString(position[3])), letters.get(Character.toString(position[2])));
+            ChessPiece.PieceType promotion = (args.length>2) ?  parsePromotion(args[2]):null;
+            parsedMove = new ChessMove(origin, destination, promotion);
             gameplayManager.move(parsedMove);
-        } catch (IOException e){
-            System.out.println("Move command failed");
+        } catch (Exception e) {
+            System.out.println("Invalid Move. Please try again. ");
         }
     }
 

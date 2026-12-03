@@ -9,7 +9,6 @@ import exceptions.DataConflictException;
 import exceptions.DatabaseException;
 import model.GameData;
 import model.JoinRequestData;
-
 import java.sql.*;
 import java.util.*;
 
@@ -17,12 +16,7 @@ import static dataaccess.DatabaseManager.getConnection;
 
 public class GameDacSql implements GameDAC {
 
-    private static final int MAX_GAMES = 9999;
-    ArrayList<Integer> usedIds = new ArrayList<>();
-    Map<GameData.Status, String> STATUS_KEY = Map.of(
-            GameData.Status.ACTIVE, "Active", GameData.Status.STALE, "Stalemate",
-            GameData.Status.VIC_B, "Black Win", GameData.Status.VIC_W, "White Win");
-
+    private Integer highestGame = 0;
 
     public GameDacSql() throws DatabaseException {
         DatabaseManager.createDatabase();
@@ -45,15 +39,8 @@ public class GameDacSql implements GameDAC {
     }
 
     public Integer createGame(String gameName) {
-        Random rng = new Random();
-        Integer gameID;
-        while (true) {
-            gameID = rng.nextInt(MAX_GAMES);
-            if (!usedIds.contains(gameID)){
-                usedIds.add(gameID);
-                break;
-            }
-        }
+        Integer gameID = highestGame++;
+
         var serializer = new Gson();
         var gameJSON = serializer.toJson(new ChessGame());
         try (Connection conn = getConnection()){

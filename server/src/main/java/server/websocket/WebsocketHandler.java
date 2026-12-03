@@ -59,10 +59,7 @@ public class WebsocketHandler implements WsConnectHandler, WsCloseHandler, WsMes
 
         GameData game = gameDac.getGame(command.getGameID());
         if (game == null){
-            String errorText = "Invalid Game Id.";
-            ErrorMessage error = new ErrorMessage(ServerMessage.ServerMessageType.ERROR, errorText, ErrorMessage.ERR_TYPE.USER_BAD_ID);
-            String message = new Gson().toJson(error);
-            connection.send(message);
+            badId(connection);
             return;
         }
 
@@ -107,17 +104,14 @@ public class WebsocketHandler implements WsConnectHandler, WsCloseHandler, WsMes
 
         GameData game = gameDac.getGame(command.getGameID());
         if (game == null) {
-            String errorText = "Invalid Game Id.";
-            ErrorMessage error = new ErrorMessage(ServerMessage.ServerMessageType.ERROR, errorText, ErrorMessage.ERR_TYPE.USER_BAD_ID);
-            String message = new Gson().toJson(error);
-            connection.send(message);
+            badId(connection);
             return;
         }
         // observer check
         String requestUser = authDac.getUsername(new AuthData(null, command.getAuthToken()));
         if (!Objects.equals(requestUser, game.blackUsername()) && !Objects.equals(requestUser, game.whiteUsername())){
             String msg = "Observers cannot make moves.";
-            ErrorMessage err = new ErrorMessage(ServerMessage.ServerMessageType.ERROR, msg, ErrorMessage.ERR_TYPE.USER_BAD_DATA);
+            ErrorMessage err = new ErrorMessage(ServerMessage.ServerMessageType.ERROR, msg, ErrorMessage.ErrType.USER_BAD_DATA);
             String message = new Gson().toJson(err);
             connection.send(message);
             return;
@@ -125,7 +119,7 @@ public class WebsocketHandler implements WsConnectHandler, WsCloseHandler, WsMes
 
         if (game.status() != GameData.Status.ACTIVE){
             String msg = "Game has been completed. No more moves can be made.";
-            ErrorMessage err = new ErrorMessage(ServerMessage.ServerMessageType.ERROR, msg, ErrorMessage.ERR_TYPE.USER_BAD_DATA);
+            ErrorMessage err = new ErrorMessage(ServerMessage.ServerMessageType.ERROR, msg, ErrorMessage.ErrType.USER_BAD_DATA);
             String message = new Gson().toJson(err);
             connection.send(message);
             return;
@@ -145,17 +139,14 @@ public class WebsocketHandler implements WsConnectHandler, WsCloseHandler, WsMes
         ChessMove requestedMove = command.move;
         // game completion check
         if (metaData.status() != GameData.Status.ACTIVE){
-            String msg = "Game has been completed. No more moves can be made.";
-            ErrorMessage err = new ErrorMessage(ServerMessage.ServerMessageType.ERROR, msg, ErrorMessage.ERR_TYPE.USER_BAD_DATA);
-            String message = new Gson().toJson(err);
-            connection.send(message);
+            badId(connection);
             return;
         }
 
         // observer check
         if (!Objects.equals(requestUser, metaData.blackUsername()) && !Objects.equals(requestUser, metaData.whiteUsername())){
             String msg = "Observers cannot make moves.";
-            ErrorMessage err = new ErrorMessage(ServerMessage.ServerMessageType.ERROR, msg, ErrorMessage.ERR_TYPE.USER_BAD_DATA);
+            ErrorMessage err = new ErrorMessage(ServerMessage.ServerMessageType.ERROR, msg, ErrorMessage.ErrType.USER_BAD_DATA);
             String message = new Gson().toJson(err);
             connection.send(message);
             return;
@@ -172,7 +163,7 @@ public class WebsocketHandler implements WsConnectHandler, WsCloseHandler, WsMes
 
         if (movePiece.getTeamColor() != playerColor){
             String msg = "Move not made.";
-            ErrorMessage err = new ErrorMessage(ServerMessage.ServerMessageType.ERROR, msg, ErrorMessage.ERR_TYPE.USER_BAD_DATA);
+            ErrorMessage err = new ErrorMessage(ServerMessage.ServerMessageType.ERROR, msg, ErrorMessage.ErrType.USER_BAD_DATA);
             String message = new Gson().toJson(err);
             connection.send(message);
             return;
@@ -188,7 +179,7 @@ public class WebsocketHandler implements WsConnectHandler, WsCloseHandler, WsMes
             checkNotifier(metaData);
         } catch (InvalidMoveException e) {
             String msg = "Move not made.";
-            ErrorMessage err = new ErrorMessage(ServerMessage.ServerMessageType.ERROR, msg, ErrorMessage.ERR_TYPE.USER_BAD_DATA);
+            ErrorMessage err = new ErrorMessage(ServerMessage.ServerMessageType.ERROR, msg, ErrorMessage.ErrType.USER_BAD_DATA);
             String message = new Gson().toJson(err);
             connection.send(message);
         }
@@ -213,7 +204,7 @@ public class WebsocketHandler implements WsConnectHandler, WsCloseHandler, WsMes
     private Boolean verifyAuth(MakeMoveCommand command, ConnectionInstance connection) throws IOException {
         if (!authDac.checkToken(new AuthData(null, command.getAuthToken()))){
             String errorText = "Unauthorized request. Please log out and log in to try again.";
-            ErrorMessage error = new ErrorMessage(ServerMessage.ServerMessageType.ERROR, errorText, ErrorMessage.ERR_TYPE.USER_BAD_AUTH);
+            ErrorMessage error = new ErrorMessage(ServerMessage.ServerMessageType.ERROR, errorText, ErrorMessage.ErrType.USER_BAD_AUTH);
             String message = new Gson().toJson(error);
             connection.send(message);
             return true;
@@ -231,16 +222,25 @@ public class WebsocketHandler implements WsConnectHandler, WsCloseHandler, WsMes
     }
     private void checkNotifier(GameData gameEntry) throws IOException {
         ChessGame game = gameEntry.game();
-        if (game.isInCheck(ChessGame.TeamColor.BLACK)) {
+        if (game.isInCheckmate(ChessGame.TeamColor.BLACK)) {
+            broadcast(gameEntry.gameID(), "Checkmate! " + gameEntry.blackUsername() + " (Black) has lost.", null);
+            GameData resigned = new GameData(gameEntry.gameID(), gameEntry.whiteUsername(),
+                    gameEntry.blackUsername(), gameEntry.gameName(), gameEntry.game(), GameData.Status.VIC_W);
+            gameDac.updateGame(resigned);
+        } else if (game.isInCheckmate(ChessGame.TeamColor.WHITE)) {
+            broadcast(gameEntry.gameID(), "Checkmate! " + gameEntry.whiteUsername() + " (White) has lost.", null);
+            GameData resigned = new GameData(gameEntry.gameID(), gameEntry.whiteUsername(),
+                    gameEntry.blackUsername(), gameEntry.gameName(), gameEntry.game(), GameData.Status.VIC_B);
+            gameDac.updateGame(resigned);
+        } else if (game.isInStalemate(ChessGame.TeamColor.WHITE)) {
+            broadcast(gameEntry.gameID(), "Stalemate! " + gameEntry.whiteUsername() + " and " + gameEntry.blackUsername() + "draw.", null);
+            GameData resigned = new GameData(gameEntry.gameID(), gameEntry.whiteUsername(),
+                    gameEntry.blackUsername(), gameEntry.gameName(), gameEntry.game(), GameData.Status.STALE);
+            gameDac.updateGame(resigned);
+        } else if (game.isInCheck(ChessGame.TeamColor.BLACK)) {
             broadcast(gameEntry.gameID(), gameEntry.blackUsername() + " (Black) is in check.", null);
         } else if (game.isInCheck(ChessGame.TeamColor.WHITE)) {
             broadcast(gameEntry.gameID(), gameEntry.whiteUsername() + " (White) is in check.", null);
-        } else if (game.isInCheckmate(ChessGame.TeamColor.BLACK)) {
-            broadcast(gameEntry.gameID(), "Checkmate! " + gameEntry.blackUsername() + " (Black) has lost.", null);
-        } else if (game.isInCheckmate(ChessGame.TeamColor.WHITE)) {
-            broadcast(gameEntry.gameID(), "Checkmate! " + gameEntry.whiteUsername() + " (White) has lost.", null);
-        } else if (game.isInStalemate(ChessGame.TeamColor.WHITE)) {
-            broadcast(gameEntry.gameID(), "Stalemate! " + gameEntry.whiteUsername() + " and " + gameEntry.blackUsername() + "draw.", null);
         }
     }
     private String moveParser(MakeMoveCommand command){
@@ -249,5 +249,11 @@ public class WebsocketHandler implements WsConnectHandler, WsCloseHandler, WsMes
         String start = letters.get(move.getStartPosition().getColumn()) + move.getStartPosition().getRow();
         String end = letters.get(move.getEndPosition().getColumn()) + move.getEndPosition().getRow();
         return command.getUsername() + " moved from " + start + " to " + end;
+    }
+    private void badId (ConnectionInstance connection) throws IOException {
+        String errorText = "Invalid Game Id.";
+        ErrorMessage error = new ErrorMessage(ServerMessage.ServerMessageType.ERROR, errorText, ErrorMessage.ErrType.USER_BAD_ID);
+        String message = new Gson().toJson(error);
+        connection.send(message);
     }
 }
