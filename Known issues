@@ -1,3 +1,10 @@
-id aliasing
+fix redraw fr
+fix leave after game over loop
+
+Move Sequence:
+W: g2g4
+B: e7e6
+W: f2f3
+B d8h4
 
 dm megan stone for passoff

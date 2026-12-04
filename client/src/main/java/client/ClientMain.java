@@ -173,15 +173,7 @@ public class ClientMain {
                         Objects.equals(entry.getValue(), "highlight") &&
                         inputConversion.length > 1) {
                     inputConversion[1] = splitInput[1];
-                } else {
-                    return new String[]{"bad"};
                 }
-                if (Objects.equals(entry.getValue(), "move")) {
-                    if (entry.getValue().length() > 2) {
-                        inputConversion[2] = splitInput[2];
-                    }
-                }
-
                 return inputConversion;
             }
         }
