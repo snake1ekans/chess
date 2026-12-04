@@ -110,10 +110,7 @@ public class WebsocketHandler implements WsConnectHandler, WsCloseHandler, WsMes
         // observer check
         String requestUser = authDac.getUsername(new AuthData(null, command.getAuthToken()));
         if (!Objects.equals(requestUser, game.blackUsername()) && !Objects.equals(requestUser, game.whiteUsername())){
-            String msg = "Observers cannot make moves.";
-            ErrorMessage err = new ErrorMessage(ServerMessage.ServerMessageType.ERROR, msg, ErrorMessage.ErrType.USER_BAD_DATA);
-            String message = new Gson().toJson(err);
-            connection.send(message);
+            observerRestriction(connection);
             return;
         }
 
@@ -145,10 +142,7 @@ public class WebsocketHandler implements WsConnectHandler, WsCloseHandler, WsMes
 
         // observer check
         if (!Objects.equals(requestUser, metaData.blackUsername()) && !Objects.equals(requestUser, metaData.whiteUsername())){
-            String msg = "Observers cannot make moves.";
-            ErrorMessage err = new ErrorMessage(ServerMessage.ServerMessageType.ERROR, msg, ErrorMessage.ErrType.USER_BAD_DATA);
-            String message = new Gson().toJson(err);
-            connection.send(message);
+            observerRestriction(connection);
             return;
         }
         // Check for right piece
@@ -254,6 +248,12 @@ public class WebsocketHandler implements WsConnectHandler, WsCloseHandler, WsMes
         String errorText = "Invalid Game Id.";
         ErrorMessage error = new ErrorMessage(ServerMessage.ServerMessageType.ERROR, errorText, ErrorMessage.ErrType.USER_BAD_ID);
         String message = new Gson().toJson(error);
+        connection.send(message);
+    }
+    private void observerRestriction(ConnectionInstance connection) throws IOException {
+        String msg = "Observers cannot make moves.";
+        ErrorMessage err = new ErrorMessage(ServerMessage.ServerMessageType.ERROR, msg, ErrorMessage.ErrType.USER_BAD_DATA);
+        String message = new Gson().toJson(err);
         connection.send(message);
     }
 }

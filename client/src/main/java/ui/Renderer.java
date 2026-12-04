@@ -138,17 +138,7 @@ public class Renderer {
         for (int i=8; i>0; i--){ // iterate column-wise
             String rowString = OPEN_BLACK + "  " + i + "  ";
             for (int j=1; j<9; j++){// iterate row-wise
-                ChessPosition renderPosition = new ChessPosition (i,j);
-                ChessMove move = new ChessMove(piecePosition, renderPosition, null);
-                if (piecePosition!= null &&
-                        piecePosition.getColumn() == renderPosition.getColumn() &&
-                        piecePosition.getRow() == renderPosition.getRow()){
-                    rowString = rowString.concat(renderSquare(board, renderPosition, SquareTypes.SELECTED));
-                } else if (validMovesVector != null && validMovesVector.contains(move)){
-                    rowString = rowString.concat(renderSquare(board, renderPosition, SquareTypes.VALID));
-                } else {
-                    rowString = rowString.concat(renderSquare(board, renderPosition, SquareTypes.NORMAL));
-                }
+                rowString = iterateSquare(i,j,piecePosition,rowString,validMovesVector,board);
             }
             rowString = rowString.concat(OPEN_BLACK + " " + i + "  ");
             rowString = rowString.concat(EscapeSequences.RESET_BG_COLOR+"\n");
@@ -176,18 +166,8 @@ public class Renderer {
                 + EMPTY_BLACK + EscapeSequences.RESET_BG_COLOR + "\n");
         for (int i = 1; i < 9; i++) { // iterate column-wise
             String rowString = OPEN_BLACK + "  " + i + "  ";
-            for (int j = 8; j>0; j--) {// iterate row-wise
-                ChessPosition renderPosition = new ChessPosition (i,j);
-                ChessMove move = new ChessMove(piecePosition, renderPosition, null);
-                if (piecePosition!= null &&
-                        piecePosition.getColumn() == renderPosition.getColumn() &&
-                        piecePosition.getRow() == renderPosition.getRow()){
-                    rowString = rowString.concat(renderSquare(board, renderPosition, SquareTypes.SELECTED));
-                } else if (validMovesVector != null && validMovesVector.contains(move)){
-                    rowString = rowString.concat(renderSquare(board, renderPosition, SquareTypes.VALID));
-                } else {
-                    rowString = rowString.concat(renderSquare(board, renderPosition, SquareTypes.NORMAL));
-                }
+            for (int j = 8; j>0; j--) { // iterate row-wise
+                rowString = iterateSquare(i,j,piecePosition,rowString,validMovesVector,board);
             }
             rowString = rowString.concat(OPEN_BLACK + " " + i + "  ");
             rowString = rowString.concat(EscapeSequences.RESET_BG_COLOR + "\n");
@@ -244,5 +224,21 @@ public class Renderer {
         Map<String, Integer> numbers = Map.of(
                 "1", 1, "2", 2, "3", 3, "4", 4, "5", 5, "6",6, "7", 7, "8", 8);
         return new ChessPosition(numbers.get(Character.toString(position[1])), letters.get(Character.toString(position[0])));
+    }
+    private String iterateSquare(Integer i, Integer j, ChessPosition piecePosition,
+                                 String rowString, Collection<ChessMove> validMovesVector, ChessBoard board){
+
+        ChessPosition renderPosition = new ChessPosition (i,j);
+        ChessMove move = new ChessMove(piecePosition, renderPosition, null);
+        if (piecePosition!= null &&
+                piecePosition.getColumn() == renderPosition.getColumn() &&
+                piecePosition.getRow() == renderPosition.getRow()){
+            rowString = rowString.concat(renderSquare(board, renderPosition, SquareTypes.SELECTED));
+        } else if (validMovesVector != null && validMovesVector.contains(move)){
+            rowString = rowString.concat(renderSquare(board, renderPosition, SquareTypes.VALID));
+        } else {
+            rowString = rowString.concat(renderSquare(board, renderPosition, SquareTypes.NORMAL));
+        }
+        return rowString;
     }
 }
